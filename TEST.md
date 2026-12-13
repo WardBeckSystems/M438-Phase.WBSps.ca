@@ -15,6 +15,7 @@ The command uses [test/module-test.json](test/module-test.json). It checks these
 
 | Check | What it checks |
 |---|---|
+| [test/check-phase-led.mjs](test/check-phase-led.mjs) | The JS path and the WASM path use one LED mapping (`phaseLedOf`): correlation 0 lights LED 3, −0.8 LED 0, 0.65 LED 5, +1 LED 7 |
 | Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` to a heading |
 | The XTM, headless, on ANALYZERS → LOUDNESS | `#visualizerStage .xtm-phase-needle` (1). No part goes out of its module. No script error |
 | The Tap API (only when the Tap answers on :8467; GET only) | `/api/mxl/rings` gives 200 JSON with the listed keys |
@@ -30,7 +31,7 @@ Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
 1. Play the same tone on the two channels. Make sure that the phase reads +1. With no signal, it also reads +1.
 2. TONES → REF TONES, CHANNEL Ø 180°. Make sure that it reads −1 and is red below 0.
-3. Play uncorrelated noise left and right. Make sure that it is near 0.
+3. Play uncorrelated noise left and right. Make sure that it is near 0 and that LED 3 lights, with the WASM loaded and with it blocked.
 4. Change the theme. Make sure that the phase meter changes with it (the LED row, the McCurdy window, the MXL housings).
 
 Last test by hand: no record.

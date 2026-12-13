@@ -16,7 +16,7 @@ its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays the
 | `assembly/setPhaseSmoothing.ts` | Sets the smoothing for the sample period |
 | `assembly/processPhaseSample.ts` | One sample of the L², R² and L·R integrators |
 | `assembly/updatePhaseCorrelation.ts` | The correlation from the smoothed products |
-| `web/dsp/phase-correlation.ts` | The JavaScript correlation (when the WASM is not loaded) and the LED mapping |
+| `web/dsp/phase-correlation.ts` | The JavaScript correlation (when the WASM is not loaded) and the one LED mapping (`PHASE_LED_LIMITS`, `phaseLedOf`) for the JS and WASM paths |
 | `web/dsp/phase-side.ts` | LEAD or LAG: the side of in-phase |
 | `web/dsp/lissajous-points.ts` | The points of the Lissajous trace from a block |
 | `web/phase-meter.ts` | The console's VU printed again −1 … +1 (`PhaseMeter`) |
@@ -26,6 +26,7 @@ its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays the
 | `web/skins/wbs/phase-leds.ts` | The WBS round lamps |
 | `web/skins/mccurdy/phase-window.ts` | The McCurdy red segment window |
 | `web/phase.css` | The styles of the phase meter |
+| `test/check-phase-led.mjs` | Checks that the JS and WASM paths light the same LED for the same correlation |
 | `test/module-test.json` | The checks for `tools/module-test.mjs` (see [TEST.md](TEST.md)) |
 
 The AssemblyScript in `assembly/` compiles with the rest of the meter DSP into one WebAssembly module

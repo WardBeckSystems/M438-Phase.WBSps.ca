@@ -3,7 +3,7 @@
  * The stereo phase correlation in JavaScript (Pearson product-moment, 300 ms integration), and its mapping onto the
  * 8-LED correlation display.
  *
- * Why: the correlation when the WASM is not loaded, and the LED position for the two paths. Used by: the XTM's
+ * Why: the correlation when the WASM is not loaded, and the one LED mapping for the two paths. Used by: the XTM's
  * src/audio/engine/js-levels.ts, wasm-levels.ts and coefficients.ts.
  */
 
@@ -33,26 +33,24 @@ export function phaseCorrelationOf(st: PhaseCorrelationState, hasSignal: boolean
   return hasSignal ? Math.max(-1.0, Math.min(1.0, st.sLR / denom)) : 1.0;
 }
 
-/** Gives the LED (0 = −1.0 out of phase … 7 = +1.0 mono, in phase) for a correlation with the thresholds of the JS path, or −1 when there is no signal. */
-export function phaseLedOf(corr: number, hasSignal: boolean): number {
-  let pLed = -1;
-  if (hasSignal) {
-    if (corr <= -0.75) pLed = 0;
-    else if (corr <= -0.50) pLed = 1;
-    else if (corr <= -0.20) pLed = 2;
-    else if (corr <= 0.10)  pLed = 3;
-    else if (corr <= 0.40)  pLed = 4;
-    else if (corr <= 0.70)  pLed = 5;
-    else if (corr <= 0.90)  pLed = 6;
-    else pLed = 7;
-  }
-  return pLed;
-}
+/**
+ * The upper limits of LEDs 0 … 6 on the correlation scale. A correlation at or below a limit lights that LED; above the
+ * last limit, LED 7 lights.
+ *
+ * Why: one mapping for the JS path (js-levels.ts) and the WASM path (wasm-levels.ts), so that the same signal lights the
+ * same LED. The steps are finer near +1.0, where normal stereo programme is, and 0 (not correlated) lights LED 3.
+ */
+export const PHASE_LED_LIMITS: readonly number[] = [-0.75, -0.50, -0.20, 0.10, 0.40, 0.70, 0.90];
 
-/** Gives the LED for a correlation with the linear mapping of the WASM path, or −1 when there is no audio. */
-export function phaseLedLinear(corr: number, hasAudio: boolean): number {
-  let pIdx = Math.round((corr + 1.0) * 3.5);
-  if (pIdx < 0) pIdx = 0;
-  if (pIdx > 7) pIdx = 7;
-  return hasAudio ? pIdx : -1;
+/**
+ * Gives the LED (0 = −1.0 out of phase … 7 = +1.0 mono, in phase) for a correlation, or −1 when there is no signal.
+ *
+ * Why: the JS path and the WASM path both call it, with the limits in PHASE_LED_LIMITS.
+ */
+export function phaseLedOf(corr: number, hasSignal: boolean): number {
+  if (!hasSignal) return -1;
+  for (let i = 0; i < PHASE_LED_LIMITS.length; i++) {
+    if (corr <= PHASE_LED_LIMITS[i]) return i;
+  }
+  return PHASE_LED_LIMITS.length;
 }
