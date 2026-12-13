@@ -1,18 +1,22 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The phase correlation meter: the console's own VU meter (bezel, glass, lamp-lit face, housing, needle:
- * whatever the theme and the meter style are) with its scale reprinted -1 … 0 … +1. A copy of the live
- * meter, so it follows every theme, lamp and movement; rebuilt whenever the console rebuilds its meter.
+ * The phase correlation meter: the console's own VU meter (bezel, glass, lit face, housing, needle: those of the theme
+ * and the meter style) with its scale printed again −1 … 0 … +1.
+ *
+ * Why: it is a copy of the live meter, so it follows each theme, lamp and movement. It is built again when the console
+ * builds its meter again. Used by: the XTM's src/views/data-stream-view.ts. It gets the VU red and the meter art
+ * through the XTM shells src/meters/vu-scale.ts and src/meters/meter-art.ts.
  */
-import type { MeterArt } from '../../WebRouter/src';
+import type { MeterArt } from '../../src/meters/meter-art';
 import { makePolar, makeArc, tickLine } from '../../src/views/xtm/lib/svg';
 import { R } from '../../src/views/xtm/layout/wbs-layout';
-import { VU_RED } from '../../VU.WBSps.ca/web/faces/vu-scale';
+import { VU_RED } from '../../src/meters/vu-scale';
 import { isShown } from '../../src/modules/visible-loop';
 
+/** The SVG namespace. */
 const NS = 'http://www.w3.org/2000/svg';
 
-/** -1 … +1 printed in the face's own ink: red where the two sides fight (below 0), ink from 0 to mono. */
+/** Gives the SVG of the −1 … +1 scale in the face's own ink: red where the two sides cancel (below 0), ink from 0 to mono. */
 function phaseScale(px: number, py: number, span: number, ink: string, turn = 0): string {
   const P = makePolar(px, py, turn);
   const arc = makeArc(P);
@@ -28,7 +32,7 @@ function phaseScale(px: number, py: number, span: number, ink: string, turn = 0)
         + `<text x="${tx.toFixed(1)}" y="${(ty + 8).toFixed(1)}" font-size="26" font-weight="700" text-anchor="middle" fill="${col(v)}">${label}</text>`;
     } else s += tickLine(P, a(v), R, R + 13, col(v), '2.6');
   }
-  // what the two ends mean, inside the arc like the VU's percentage scale
+  // The meaning of the two ends, inside the arc, as the VU's percentage scale.
   const [ox, oy] = P(a(-0.82), R - 30), [mx, my] = P(a(0.82), R - 30), [lx, ly] = P(0, R - 52);
   s += `<text x="${ox.toFixed(1)}" y="${(oy + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${VU_RED}">OUT</text>
     <text x="${mx.toFixed(1)}" y="${(my + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}">MONO</text>
@@ -36,6 +40,7 @@ function phaseScale(px: number, py: number, span: number, ink: string, turn = 0)
   return s;
 }
 
+/** One phase correlation meter. Why: the data-stream view shows one for each stereo flow. */
 export class PhaseMeter {
   readonly el: HTMLElement;
   private svg: SVGSVGElement;
@@ -44,6 +49,7 @@ export class PhaseMeter {
   private span = 45;
   private val = 1;
 
+  /** Makes the element and its SVG. art gives the console's meter now. */
   constructor(private art: () => MeterArt | null) {
     this.el = document.createElement('div');
     this.el.className = 'wbs-mod-meter rc-phase-meter';
@@ -54,10 +60,10 @@ export class PhaseMeter {
     this.el.appendChild(this.svg);
   }
 
-  /** Copy the console's meter again when it has been rebuilt (theme, lamp, movement). */
+  /** Copies the console's meter again after it was built again (theme, lamp, movement). */
   private sync(): void {
-    // APK.audio draws no console meters (user, 2026-12-06: "the BG should be no bezel … but white on the BG"): the scale
-    // and the needle alone, white, printed on the module's own face
+    // APK.audio draws no console meters (user, 2026-12-06: "the BG should be no bezel … but white on the BG"): only the
+    // scale and the needle, white, on the module's own face.
     if (document.body.classList.contains('theme-apk')) { this.bare(); return; }
     this.isBare = false;
     const art = this.art();
@@ -68,10 +74,10 @@ export class PhaseMeter {
     const meter = src.cloneNode(true) as Element;
     const scale = meter.querySelector('.xt-scale');
     const ink = scale?.getAttribute('data-ink') || '#141008';
-    // an MXL round or DIN housing sweeps wider than the +-45 deg law (data-gain)
+    // An MXL round or DIN housing has a wider sweep than the ±45° law (data-gain).
     this.span = (/meter-style-(fisam|sifam)\b/.test(src.getAttribute('class') ?? '') ? 50 : 45) * (Number(src.getAttribute('data-gain')) || 1);
     if (scale) {
-      // a turned movement (the MXL square meter) prints about its corner pivot, in the scale's own frame
+      // A turned movement (the MXL square meter) prints about its corner pivot, in the scale's own frame.
       const turn = Number(src.getAttribute('data-turn')) || 0;
       const g = document.createElementNS(NS, 'g');
       g.innerHTML = phaseScale(px, py, this.span, ink, turn);
@@ -79,11 +85,11 @@ export class PhaseMeter {
       if (tf) g.setAttribute('transform', tf);
       scale.replaceWith(g);
     }
-    meter.querySelectorAll('.xtm-phase-needle').forEach((n) => n.remove()); // the VU's own % needle
-    // The console's needle, in its place (under the glass and the bezel), turned by the correlation
+    meter.querySelectorAll('.xtm-phase-needle').forEach((n) => n.remove()); // The VU's own % needle.
+    // The console's needle, in its place (under the glass and the bezel), turned by the correlation.
     const oldNeedle = meter.querySelector(`#${CSS.escape(art.needle)}`);
     this.needle = document.createElementNS(NS, 'g');
-    // turned about the needle group's own pivot (inside a turned movement's frame, not the dial's)
+    // It turns about the needle group's own pivot (in the frame of a turned movement, not the dial's).
     const own = /rotate\(\s*[-\d.]+[ ,]+([-\d.]+)[ ,]+([-\d.]+)\s*\)/.exec(oldNeedle?.getAttribute('transform') ?? '');
     this.needlePivot = own ? [Number(own[1]), Number(own[2])] : [px, py];
     if (oldNeedle) {
@@ -96,20 +102,22 @@ export class PhaseMeter {
     root.appendChild(meter);
     root.querySelectorAll('title').forEach((t) => t.remove());
     for (const el of [root, ...Array.from(root.querySelectorAll('*'))]) {
-      el.removeAttribute('id'); // clip paths and gradients then resolve to the console's own (same geometry)
+      el.removeAttribute('id'); // The clip paths and gradients then use the console's own (the same geometry).
       el.removeAttribute('data-btn');
       el.classList.remove('xtm-btn');
     }
     root.setAttribute('pointer-events', 'none');
-    this.svg.setAttribute('viewBox', art.box.join(' ')); // cropped just below the glass, as on the strips
+    this.svg.setAttribute('viewBox', art.box.join(' ')); // Cut just below the glass, as on the strips.
     this.svg.replaceChildren(root);
     this.draw();
   }
 
+  /** The pivot that the needle turns about. */
   private needlePivot: [number, number] = [0, 0];
+  /** True while the meter is the bare APK form. */
   private isBare = false;
 
-  /** No housing, glass or bezel: the −1 … +1 scale and a needle in white on the module face. */
+  /** Draws the bare form: no housing, glass or bezel, only the −1 … +1 scale and a white needle on the module face. Why: the APK.audio theme. */
   private bare(): void {
     if (this.isBare) return;
     this.isBare = true;
@@ -129,13 +137,14 @@ export class PhaseMeter {
     this.draw();
   }
 
+  /** Turns the needle to the current value. */
   private draw(): void {
     this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.needlePivot[0]} ${this.needlePivot[1]})`);
   }
 
-  /** Correlation -1 … +1, with a movement's damping. */
+  /** Moves the needle to a correlation −1 … +1, with the damping of a movement. Why: the view's frame loop. */
   set(corr: number): void {
-    // off screen: nothing (isShown is the observer's word; offsetParent forced a layout of the page every frame)
+    // Off the screen: nothing (isShown comes from the observer; offsetParent caused a layout of the page in each frame).
     if (!isShown(this.el)) return;
     this.sync();
     const target = Math.max(-1, Math.min(1, Number.isFinite(corr) ? corr : 0));

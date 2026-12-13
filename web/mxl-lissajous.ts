@@ -1,32 +1,38 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * The MXL centre unit's second square meter: a Lissajous phase meter (user, 2026-12-05: "add a lissajous phase
- * meter", after LikeDotAudio/APK.softapp.TEST.AUDIO.Goniometer's drawGonio). The X-Y trace of L against R turned
- * 45 deg: mono stands up the M axis, L alone leans to the L diagonal (top left), R alone to the R one, wide
- * stereo fills the circle and out of phase lies along the S axis.
+ * The second square meter of the MXL centre unit: a Lissajous phase meter (user, 2026-12-05: "add a lissajous phase
+ * meter", after LikeDotAudio/APK.softapp.TEST.AUDIO.Goniometer's drawGonio). The X-Y trace of L against R, turned 45°:
+ * mono is vertical on the M axis, L alone leans to the L diagonal (top left), R alone to the R diagonal, wide stereo
+ * fills the circle, and out of phase lies along the S axis.
  *
- * It wears the PHASE meter's housing (mxl-phase.ts centred: DIN square, or the round dial of its size), the full
- * height of the unit in its middle; PHASE left of it, the VFD, knobs and keys right (shell/center-console.ts).
- * The trace is the engine's lissajousBlock points (audio/engine/phase-correlation.ts), held at a steady size by a slow gain (the loudest point at 0.8 of the circle, never more than +40 dB), and its
- * last frames stay on the glass, dimmer each frame, as a scope's phosphor does.
+ * It has the housing of the PHASE meter (centred in mxl-phase.ts: the DIN square, or the round dial of its size), the
+ * full height of the unit, in its middle; PHASE is at its left, the VFD, knobs and keys at its right
+ * (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). A slow gain
+ * keeps its size steady (the loudest point at 0.8 of the circle, max. approx. +40 dB). Its last frames stay on the
+ * glass, dimmer in each frame, as the phosphor of a scope.
+ * Why: the MXL theme shows the stereo image. Used by: the XTM's src/views/xtm/shell/center-console.ts and
+ * src/views/xtm-view.ts.
  */
 import { mxlSquareGeom, MXL_FULL, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
 import { mxlVariant } from '../../src/views/xtm/meter/mxl-variants';
 import { centred } from './mxl-phase';
 
-/** Where it sits: the middle of the centre unit, a square the unit's full height (user, 2026-12-05: "lisajouse goes
- *  center square 2RU tall") */
+/** The position: the middle of the centre unit, a square of the unit's full height (user, 2026-12-05: "lisajouse goes center square 2RU tall"). */
 export const MXL_XY = { cx: 1600, cy: 210, side: MXL_FULL } as const;
+/** The clip-path id number of this meter. */
 const ID = 10;
+/** The ink of the MXL face. */
 const WHITE = '#ffffff';
-/** The phosphor's frames, newest first, and each one's opacity */
+/** The opacity of each phosphor frame, the newest first. */
 const FADE = [0.95, 0.5, 0.26, 0.12];
-/** The circle's radius and its centre above the face's middle, as a share of the housing side */
-const RING = 0.39; // 1.5 × 0.26, out under the bezel (user, 2026-12-05: "1.5 the graph … it can go under the bezel too")
+/** The radius of the circle, as a fraction of the housing side: 1.5 × 0.26, out under the bezel (user, 2026-12-05: "1.5 the graph … it can go under the bezel too"). */
+const RING = 0.39;
+/** The height of the circle's centre above the middle of the face, as a fraction of the housing side. */
 const LIFT = 0.05;
-/** L M R S out by the circle's edge, on their axes, as ghosts (user, 2026-12-05: "closer to edge of circle and ghosts") */
+/** The position of the L M R S labels: near the edge of the circle, on their axes, faint (user, 2026-12-05: "closer to edge of circle and ghosts"). */
 const E = 0.86;
 
+/** Gives the SVG of the Lissajous meter: the housing, the graticule and the empty trace paths. */
 export function renderMxlLissajous(isPowered: boolean): string {
   const v = centred(mxlVariant());
   const g = mxlSquareGeom(MXL_XY.cx, MXL_XY.cy, v, MXL_XY.side);
@@ -56,8 +62,9 @@ export function renderMxlLissajous(isPowered: boolean): string {
 }
 
 /**
- * Draws each frame's trace into the newest path and passes the older ones down (the phosphor); a slow gain keeps
- * the trace's size steady. Silent or off: the spot rests in the middle and the glow fades out.
+ * Draws the trace of each frame into the newest path and moves the older traces down (the phosphor). A slow gain keeps
+ * the size of the trace steady. Silent or off: the spot stays in the middle and the glow fades out.
+ * Why: the view's frame loop calls it.
  */
 export class MxlLissajous {
   private paths: SVGPathElement[] = [];
@@ -67,6 +74,7 @@ export class MxlLissajous {
   private gain = 1;
   private ds: string[] = FADE.map(() => '');
 
+  /** Finds the trace paths (again after a rebuild) and draws one frame of xy points. */
   update(root: ParentNode, xy: Float32Array | undefined, on: boolean): void {
     if (!this.paths[0]?.isConnected) {
       const grp = root.querySelector('#xtm_lissajous');
@@ -81,7 +89,7 @@ export class MxlLissajous {
     if (on && xy && xy.length >= 4) {
       let peak = 0;
       for (let i = 0; i < xy.length; i++) peak = Math.max(peak, Math.abs(xy[i]!));
-      // the gain: down at once (no overshoot past the ring), back up slowly; at most +40 dB
+      // The gain: down immediately (no overshoot past the ring), up again slowly; max. approx. +40 dB.
       const want = 0.8 / Math.max(peak * Math.SQRT2, 0.01);
       this.gain = want < this.gain ? want : this.gain + (want - this.gain) * 0.05;
       const k = (this.r * this.gain) / Math.SQRT2;

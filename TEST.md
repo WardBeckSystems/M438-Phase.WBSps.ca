@@ -2,32 +2,41 @@
 
 The stereo phase correlation meter, −1 … +1.
 
-## Automated
+## Automated test
 
-From the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a submodule):
+Run this command in the XTM ([XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca), where this repo is a
+submodule):
 
 ```sh
 node tools/module-test.mjs Phase.WBSps.ca
 ```
 
-It runs what [test/module-test.json](test/module-test.json) lists:
+The command uses [test/module-test.json](test/module-test.json). It checks these items:
 
-- links: every link in this repo's Markdown and HTML resolves, files tracked by git, `#anchors` on their headings
-- browser: the XTM built and opened headless, ANALYZERS → LOUDNESS pressed: `#visualizerStage .xtm-phase-needle`; no part spilling out of a module, no script error
-- api (when the Tap answers on :8467, GET only): `/api/mxl/rings` answers 200 JSON with the listed keys
+| Check | What it checks |
+|---|---|
+| Links | Each link in the Markdown and HTML of this repo goes to a file that git tracks, and each `#anchor` to a heading |
+| The XTM, headless, on ANALYZERS → LOUDNESS | `#visualizerStage .xtm-phase-needle` (1). No part goes out of its module. No script error |
+| The Tap API (only when the Tap answers on :8467; GET only) | `/api/mxl/rings` gives 200 JSON with the listed keys |
 
-Exit 0: every part passed or was skipped. A failure says why under the summary table; the screenshot is in the scratch folder.
+Exit 0: each part passed or was skipped. A failure shows the reason below the summary table. The screenshot is in the
+scratch folder.
 
-## By hand
+`npx tsc --noEmit -p .` in the XTM checks the types. `npm run build:wasm` in the XTM compiles `assembly/`.
+
+## Test by hand
 
 Start the Audio Tap (`http://localhost:8467`) and open the XTM.
 
-1. Play the same tone on both channels: the phase reads +1. No signal: +1.
-2. TONES → REF TONES, CHANNEL Ø 180°: it reads −1 and turns red below 0.
-3. Play uncorrelated noise left and right: it sits near 0.
-4. Change the theme: the phase meter follows (the LED row, the McCurdy window, the MXL housings).
+1. Play the same tone on the two channels. Make sure that the phase reads +1. With no signal, it also reads +1.
+2. TONES → REF TONES, CHANNEL Ø 180°. Make sure that it reads −1 and is red below 0.
+3. Play uncorrelated noise left and right. Make sure that it is near 0.
+4. Change the theme. Make sure that the phase meter changes with it (the LED row, the McCurdy window, the MXL housings).
+
+Last test by hand: no record.
 
 ## Links
 
-[.github/workflows/links.yml](.github/workflows/links.yml) checks every Markdown link on each push, pull request and weekly
-(two at a time; a 429 counts as fine). Outside links from here: add `--external` to the command above.
+[.github/workflows/links.yml](.github/workflows/links.yml) checks each Markdown link on each push, on each pull request
+and each week (two at a time; a 429 counts as a pass). To check the links to other sites, add `--external` to the
+command above.

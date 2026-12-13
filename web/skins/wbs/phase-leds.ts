@@ -1,12 +1,13 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * Phase correlation LED row (8 lamps, 0 deg .. 180 deg). Each position carries both
- * the WBS round lamp (xphase_led_N, wbs-only) and the McCurdy rectangular segment
- * (xphase_ledr_N, mc-only), so the skin can switch by CSS alone.
+ * The phase correlation LED row (8 lamps, 0° … 180°). Each position has the WBS round lamp (xphase_led_N, wbs-only); the
+ * McCurdy rectangular segment (xphase_ledr_N, mc-only) is in skins/mccurdy/phase-window.ts.
+ *
+ * Why: the skin changes with CSS only. Used by: runtime/phase-leds.ts and the XTM's center-console.ts and styleguide.
  */
 import { PHASE_LED } from '../../../../src/views/xtm/layout/wbs-layout';
 
-/** WBS lamp colours by position: red (0-1), amber (2-3), green (4-7) */
+/** Gives the lit and unlit colours of the WBS lamp at position i: red (0 … 1), amber (2 … 3), green (4 … 7). */
 export function wbsPhaseColors(i: number): { lit: string; off: string } {
   return {
     lit: i <= 1 ? '#ff4d36' : (i <= 3 ? '#ffb43a' : '#9dff3a'),
@@ -14,6 +15,7 @@ export function wbsPhaseColors(i: number): { lit: string; off: string } {
   };
 }
 
+/** Gives the SVG of the 8 WBS round lamps with their bezels. */
 export function renderPhaseLedRow(): string {
   let ps = '';
   for (let i = 0; i < PHASE_LED.count; i++) {

@@ -1,11 +1,18 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/** McCurdy skin: red LED window with 8 individual rectangular correlation phase segments (class mc-only). */
+/**
+ * The McCurdy skin: a red LED window with 8 rectangular phase correlation segments (class mc-only).
+ *
+ * Why: the McCurdy console has segments, not round lamps. Used by: runtime/phase-leds.ts and the XTM's
+ * src/views/xtm/shell/center-console.ts and src/styleguide/controls.ts.
+ */
 import { PHASE_LED } from '../../../../src/views/xtm/layout/wbs-layout';
 
-/** Unlit / lit colour of the rectangular McCurdy phase segments */
+/** The unlit colour of the McCurdy phase segments. */
 export const MC_PHASE_OFF = '#4a1a17';
+/** The lit colour of the McCurdy phase segments. */
 export const MC_PHASE_ON = '#ff2d1f';
 
+/** Gives the SVG of the McCurdy phase window and its 8 segments. */
 export function renderMcPhaseWindow(): string {
   let segs = '';
   for (let i = 0; i < PHASE_LED.count; i++) {
@@ -21,4 +28,5 @@ export function renderMcPhaseWindow(): string {
         </g>`;
 }
 
+/** The SVG of the McCurdy phase window, made once. Why: it never changes. */
 export const MC_PHASE_WINDOW = renderMcPhaseWindow();
