@@ -73,6 +73,8 @@ export class MxlLissajous {
   private r = 1;
   private gain = 1;
   private ds: string[] = FADE.map(() => '');
+  /** The d last written to each path. */
+  private shown: (string | null)[] = [];
 
   /** Finds the trace paths (again after a rebuild) and draws one frame of xy points. */
   update(root: ParentNode, xy: Float32Array | undefined, on: boolean): void {
@@ -84,6 +86,7 @@ export class MxlLissajous {
       this.cy = Number(grp.getAttribute('data-cy'));
       this.r = Number(grp.getAttribute('data-r')) || 1;
       this.ds = FADE.map(() => '');
+      this.shown = this.paths.map(() => null);
     }
     let d = '';
     if (on && xy && xy.length >= 4) {
@@ -100,6 +103,11 @@ export class MxlLissajous {
     }
     this.ds.pop();
     this.ds.unshift(d);
-    for (let i = 0; i < this.paths.length; i++) this.paths[i]!.setAttribute('d', this.ds[i] ?? '');
+    // Only the traces that changed: a quiet trace written each frame made the whole meter panel paint again
+    // (XTM.WBSps.ca#112: 4 writes a frame of the same empty path in the MXL theme with nothing playing).
+    for (let i = 0; i < this.paths.length; i++) {
+      const v = this.ds[i] ?? '';
+      if (this.shown[i] !== v) { this.shown[i] = v; this.paths[i]!.setAttribute('d', v); }
+    }
   }
 }
