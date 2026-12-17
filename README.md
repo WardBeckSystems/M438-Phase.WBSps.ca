@@ -20,6 +20,14 @@ The **M438** phase meter of the Ward-Beck XTM: do left and right work together o
 <img src="docs/bucket.png" alt="The whole bucket: REFTONES in the XTM" width="100%">
 <!-- /made:bucket -->
 
+## Its board
+
+<!-- made:board -->
+Hold the model number M438 for 0.6 s: the board opens.
+
+<img src="docs/pcb.png" alt="The board: IN, GUIDE, CIRCUIT, SETTINGS, OUT" width="100%">
+<!-- /made:board -->
+
 ## How to use
 
 <!-- made:use -->
@@ -99,19 +107,11 @@ its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays the
 ## Build with it
 
 <!-- made:build -->
-Build and test:
-
-```sh
-# the face, in the XTM
-git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
-npm install && npx vite
-```
-<!-- /made:build -->
-
-Two opposite signals read −1:
+The example [docs/example.ts](docs/example.ts):
 
 ```ts
-import { phaseAccumulate, phaseCorrelationOf, phaseLedOf } from './Phase.WBSps.ca/web/dsp/phase-correlation';
+// Two opposite signals read −1
+import { phaseAccumulate, phaseCorrelationOf, phaseLedOf } from '../web/dsp/phase-correlation';
 
 const fs = 48000, alpha = 1 - Math.exp(-1 / (0.3 * fs)); // 300 ms
 const st: any = { sL2: 0, sR2: 0, sLR: 0 };
@@ -123,15 +123,24 @@ const corr = phaseCorrelationOf(st, true);
 console.log(corr.toFixed(2), phaseLedOf(corr, true)); // -1.00 0
 ```
 
+Build and test:
+
+```sh
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
 Build it with any TypeScript bundler, in the folder that holds this repo and the XTM's `src/`.
 
 ## Reuse it
 
 <!-- made:reuse -->
-- **As a face**: the XTM mounts this repo as `Phase.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/audio/engine/coefficients.ts`):
+- **As a face**: the XTM mounts this repo as `Phase.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/app/telemetry-entry.ts`):
 
   ```ts
-  import { computePhaseAlpha } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
+  import { measuredPhase } from '../../Phase.WBSps.ca/web/dsp/phase-reading';
   ```
 - **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
 <!-- /made:reuse -->
