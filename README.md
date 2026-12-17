@@ -1,8 +1,35 @@
 # Phase.WBSps.ca
 
+<!-- made:top -->
+| Module | What it does | Live module | Archive document | Core code |
+|---|---|---|---|---|
+| **M438 Phase Meter** | PHASE BETWEEN LEFT AND RIGHT | [#reftones](https://xtm.wbsps.ca/#reftones) | new module | [assembly](https://github.com/WardBeckSystems/Phase.WBSps.ca/tree/main/assembly) |
+<!-- /made:top -->
+
 The **M438** phase meter of the Ward-Beck XTM: do left and right work together or cancel? It shows the stereo phase correlation, -1 … +1, from smoothed L², R² and L·R products (+1 when there is no signal).
 
+## Front
+
+<!-- made:front -->
+<img src="docs/front.png" alt="The front of the M438 Phase Meter" height="560">
+<!-- /made:front -->
+
+## In its bucket
+
+<!-- made:bucket -->
+<img src="docs/bucket.png" alt="The whole bucket: REFTONES in the XTM" width="100%">
+<!-- /made:bucket -->
+
 ## How to use
+
+<!-- made:use -->
+Open the XTM at [#reftones](https://xtm.wbsps.ca/#reftones).
+
+1. PICK an input on the console.
+2. SET the same tone on left and right.
+3. WATCH the needle go to +1, MONO.
+4. WATCH for red OUT. One side is flipped.
+<!-- /made:use -->
 
 The steps are in [module.json](module.json). The meter reads the sound on the console's
 input. Read it like this:
@@ -14,6 +41,118 @@ input. Read it like this:
 | 0 | Left and right are not related (wide stereo) |
 | −1, OUT (red) | One side is flipped. In mono the sound cancels. Flip one side (the Ø key of the M425) |
 
+## Ins and outs
+
+<!-- made:io -->
+In: audio; out: nothing.
+
+It runs in the page of the XTM: no engine in the Audio Tap, so no MXL flow of its own.
+<!-- /made:io -->
+
+## API
+
+The meter has no Tap API of its own. The Tap's own correlation for each flow (`/api/mxl/rings`, `phase`) is calculated in
+its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays there.
+
+## Hooks and handles
+
+<!-- made:hooks -->
+### Face
+
+<details>
+<summary>26 exports</summary>
+
+| Export | File | What it is |
+|---|---|---|
+| `lissajousBlock(st, inputL, inputR)` | [web/dsp/lissajous-points.ts](web/dsp/lissajous-points.ts) | Puts the block's L, R pairs at an even step into st.xy (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of the MXL phase unit (web/mxl-lissajous.ts) … |
+| `computePhaseAlpha(engine, fs)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Sets the phase integration coefficient of the engine (300 ms time constant) for the sample rate fs. |
+| `phaseAccumulate(st, alpha, sA, sB)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Adds one calibrated stereo sample pair to the smoothed products. |
+| `phaseCorrelationOf(st, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the correlation (−1.0 … +1.0), or 1.0 when there is no signal. |
+| `const PHASE_LED_LIMITS` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | The upper limits of LEDs 0 … 6 on the correlation scale. |
+| `phaseLedOf(corr, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the LED (0 = −1.0 out of phase … 7 = +1.0 mono, in phase) for a correlation, or −1 when there is no signal. |
+| `measuredPhase(levels)` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | Gives the measured correlation (−1 … +1) of a frame, or null when it has no signal or no measured correlation. |
+| `const PHASE_REST` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | The position of the needle with no reading, on the −1 … +1 scale: just past OUT, off the scale. |
+| `const phaseNeedleAt` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | Gives the position of the needle for a reading (null: PHASE_REST). |
+| `phaseSideBlock(st, inputL, inputR, fs)` | [web/dsp/phase-side.ts](web/dsp/phase-side.ts) | Gives LEAD (−1) or LAG (+1): the side of in-phase that the right channel is on. |
+| `const MXL_XY` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | The position: the middle of the centre unit, a square of the unit's full height. |
+| `renderMxlLissajous(isPowered)` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | Gives the SVG of the Lissajous meter: the housing, the graticule and the empty trace paths. |
+| `class MxlLissajous` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | Draws the trace of each frame into the newest path and moves the older traces down (the phosphor). |
+| `const MXL_PHASE` | [web/mxl-phase.ts](web/mxl-phase.ts) | The position: the left of the centre unit, next to the Lissajous meter, as big as the VU and PPM meters. |
+| `centred(v)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the housing of the phase meter: the selected one, but a quadrant becomes the centred DIN square and a bend the round dial. |
+| `renderMxlPhaseMeter(isPowered)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the SVG of the COS φ meter (housing, scale, needle at rest). |
+| `class MxlPhaseNeedle` | [web/mxl-phase.ts](web/mxl-phase.ts) | Turns the COS φ needle for a correlation and a side: φ = side · acos(corr), with the damping of a movement. |
+| `class PhaseMeter` | [web/phase-meter.ts](web/phase-meter.ts) | One phase correlation meter. |
+| `phaseLedKey(led, mc)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Gives the change key: the lit position, plus 100 for the McCurdy skin. |
+| `paintPhaseLeds(els, led, on, mc)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Lights LED `led` of the eight and sets the others off, in the colours of the skin. |
+| `const MC_PHASE_OFF` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The unlit colour of the McCurdy phase segments. |
+| `const MC_PHASE_ON` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The lit colour of the McCurdy phase segments. |
+| `renderMcPhaseWindow()` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | Gives the SVG of the McCurdy phase window and its 8 segments. |
+| `const MC_PHASE_WINDOW` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The SVG of the McCurdy phase window, made once. |
+| `wbsPhaseColors(i)` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the lit and unlit colours of the WBS lamp at position i: red (0 … 1), amber (2 … 3), green (4 … 7). |
+| `renderPhaseLedRow()` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the SVG of the 8 WBS round lamps with their bezels. |
+
+</details>
+
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-btn`, `data-cx`, `data-cy`, `data-gain`, `data-ink`, `data-r`, `data-scale`, `data-turn`.
+<!-- /made:hooks -->
+
+## Build with it
+
+<!-- made:build -->
+Build and test:
+
+```sh
+# the face, in the XTM
+git clone --recurse-submodules https://github.com/WardBeckSystems/XTM.WBSps.ca && cd XTM.WBSps.ca
+npm install && npx vite
+```
+<!-- /made:build -->
+
+Two opposite signals read −1:
+
+```ts
+import { phaseAccumulate, phaseCorrelationOf, phaseLedOf } from './Phase.WBSps.ca/web/dsp/phase-correlation';
+
+const fs = 48000, alpha = 1 - Math.exp(-1 / (0.3 * fs)); // 300 ms
+const st: any = { sL2: 0, sR2: 0, sLR: 0 };
+for (let i = 0; i < fs; i++) {
+  const x = Math.sin(2 * Math.PI * 1000 * i / fs);
+  phaseAccumulate(st, alpha, x, -x);
+}
+const corr = phaseCorrelationOf(st, true);
+console.log(corr.toFixed(2), phaseLedOf(corr, true)); // -1.00 0
+```
+
+Build it with any TypeScript bundler, in the folder that holds this repo and the XTM's `src/`.
+
+## Reuse it
+
+<!-- made:reuse -->
+- **As a face**: the XTM mounts this repo as `Phase.WBSps.ca/`. The face imports the parts that it shares (the module shell, the dot screens) from the `src/` of the XTM, so it runs inside the XTM or a page with that folder. The XTM uses it so (`src/audio/engine/coefficients.ts`):
+
+  ```ts
+  import { computePhaseAlpha } from '../../../Phase.WBSps.ca/web/dsp/phase-correlation';
+  ```
+- **Licence**: Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Keep the notices. Ward-Beck Systems is a trademark; the licence does not cover the name.
+<!-- /made:reuse -->
+
+- **The measurement:** `web/dsp/` (JavaScript) or `assembly/` (AssemblyScript). The XTM's `src/` gives only types to `web/dsp/`.
+- **The needle meter:** `new PhaseMeter(art)` in `web/phase-meter.ts`, then `set(corr)` in each frame (`null`: no reading). `art` gives the
+  console's VU meter, which it copies.
+
+`web/phase-meter.ts` and `web/mxl-phase.ts` get `VU_RED` and `MeterArt` through the XTM shells `src/meters/vu-scale.ts`
+and `src/meters/meter-art.ts`, not from VU.WBSps.ca or WebRouter.
+
+## Test
+
+<!-- made:test -->
+The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
+
+```sh
+node tools/module-test.mjs Phase.WBSps.ca
+```
+<!-- /made:test -->
+
 ## Where it shows
 
 | Place | Face |
@@ -21,11 +160,6 @@ input. Read it like this:
 | TONES, and the DATA tab in the Ward-Beck.ca, McCurdyRadio.ca and British looks | The PHASE module, M438: the console's VU meter with the scale −1 … +1 |
 | The centre of the console | A row of 8 lamps (Ward-Beck.com: green = in phase, red = out of phase), or the red window (McCurdyRadio.com) |
 | The centre of the console, MXL look | PHASE (COS φ) and LISSAJOUS. A push on the word PHASE changes its range |
-
-## API
-
-The meter has no Tap API of its own. The Tap's own correlation for each flow (`/api/mxl/rings`, `phase`) is calculated in
-its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays there.
 
 ## Files
 
@@ -56,36 +190,6 @@ The AssemblyScript in `assembly/` compiles with the rest of the meter DSP into o
 (`public/meter-dsp.wasm`) in [XTM.WBSps.ca](https://github.com/WardBeckSystems/XTM.WBSps.ca) (`npm run build:wasm`), where
 this repo is mounted as `Phase.WBSps.ca/`. One function per file. The engine's shared parts (buffers, sample rate,
 calibration, `processBlock`) stay in the XTM's `assembly/core/`.
-
-## Build with it
-
-Two opposite signals read −1:
-
-```ts
-import { phaseAccumulate, phaseCorrelationOf, phaseLedOf } from './Phase.WBSps.ca/web/dsp/phase-correlation';
-
-const fs = 48000, alpha = 1 - Math.exp(-1 / (0.3 * fs)); // 300 ms
-const st: any = { sL2: 0, sR2: 0, sLR: 0 };
-for (let i = 0; i < fs; i++) {
-  const x = Math.sin(2 * Math.PI * 1000 * i / fs);
-  phaseAccumulate(st, alpha, x, -x);
-}
-const corr = phaseCorrelationOf(st, true);
-console.log(corr.toFixed(2), phaseLedOf(corr, true)); // -1.00 0
-```
-
-Build it with any TypeScript bundler, in the folder that holds this repo and the XTM's `src/`.
-
-## Reuse it
-
-- **The measurement:** `web/dsp/` (JavaScript) or `assembly/` (AssemblyScript). The XTM's `src/` gives only types to `web/dsp/`.
-- **The needle meter:** `new PhaseMeter(art)` in `web/phase-meter.ts`, then `set(corr)` in each frame (`null`: no reading). `art` gives the
-  console's VU meter, which it copies.
-
-`web/phase-meter.ts` and `web/mxl-phase.ts` get `VU_RED` and `MeterArt` through the XTM shells `src/meters/vu-scale.ts`
-and `src/meters/meter-art.ts`, not from VU.WBSps.ca or WebRouter.
-
-Test procedure and link check: [TEST.md](TEST.md).
 
 ## Licence
 
