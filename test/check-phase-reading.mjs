@@ -38,8 +38,7 @@ test('the view gives the needles the measured phase only', () => {
 });
 
 test('a level stream, which has no phase, clears the correlation', () => {
-  const c = code('../../src/app/device-selector.ts');
-  const streams = c.match(/currentLevels\.hasAudio = true/g)?.length;
-  assert.ok(streams);
-  assert.equal(c.match(/currentLevels\.phaseCorrelation = undefined/g)?.length, streams);
+  const c = code('../../src/app/stream-levels.ts');
+  assert.match(c, /lv\.phaseCorrelation = undefined/);
+  assert.equal(code('../../src/app/device-selector.ts').match(/applyStreamLevels\(audio\.currentLevels/g)?.length, 2);
 });
