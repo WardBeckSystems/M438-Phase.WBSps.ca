@@ -12,7 +12,7 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "PICK an input on the console.",
+        "PUSH input key 1 to 4.",
         "SET the same tone on left and right.",
         "WATCH the needle go to +1, MONO.",
         "WATCH for red OUT. One side is flipped."

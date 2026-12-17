@@ -33,7 +33,7 @@ Hold the model number M438 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#reftones](https://xtm.wbsps.ca/#reftones).
 
-1. PICK an input on the console.
+1. PUSH input key 1 to 4.
 2. SET the same tone on left and right.
 3. WATCH the needle go to +1, MONO.
 4. WATCH for red OUT. One side is flipped.
