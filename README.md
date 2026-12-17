@@ -1,9 +1,9 @@
-# Phase.WBSps.ca
+# M438-Phase.WBSps.ca
 
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M438 Phase Meter** | PHASE BETWEEN LEFT AND RIGHT | [#reftones](https://xtm.wbsps.ca/#reftones) | new module | [assembly](https://github.com/WardBeckSystems/Phase.WBSps.ca/tree/main/assembly) |
+| **M438 Phase Meter** | PHASE BETWEEN LEFT AND RIGHT | [#reftones](https://xtm.wbsps.ca/#reftones) | new module | [assembly](https://github.com/WardBeckSystems/M438-Phase.WBSps.ca/tree/main/assembly) |
 <!-- /made:top -->
 
 The **M438** phase meter of the Ward-Beck XTM: do left and right work together or cancel? It shows the stereo phase correlation, -1 … +1, from smoothed L², R² and L·R products (+1 when there is no signal).
