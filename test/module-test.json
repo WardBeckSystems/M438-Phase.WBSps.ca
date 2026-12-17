@@ -1,7 +1,8 @@
 {
   "checks": ["node Phase.WBSps.ca/test/check-phase-led.mjs"],
   "views": [
-    {"view": "loudness", "page": {"#visualizerStage .xtm-phase-needle": 1}}
+    {"view": "loudness", "page": {"#visualizerStage .xtm-phase-needle": 1}},
+    {"view": "reftones", "models": ["M438"], "selectors": {".rc-phase-mod .rc-phase-meter svg": 1}, "golden": false}
   ],
   "api": [
     {"path": "/api/mxl/rings", "keys": ["flows", "receivers"]}
