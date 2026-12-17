@@ -111,7 +111,7 @@ export class MxlPhaseNeedle {
   private law = lawOf('full');
 
   /** Finds the needle (again after a rebuild) and moves it one frame toward the target. */
-  update(root: ParentNode, corr: number, side: number, on: boolean): void {
+  update(root: ParentNode, corr: number | undefined, side: number, on: boolean): void {
     if (!this.el?.isConnected) {
       this.el = root.querySelector<SVGElement>('#xtm_cosphi_needle');
       const grp = root.querySelector('#xtm_cosphi');
@@ -120,7 +120,7 @@ export class MxlPhaseNeedle {
       this.last = 999;
       if (!this.el) return;
     }
-    const target = on && Number.isFinite(corr) ? (side < 0 ? -1 : 1) * deg(Math.max(-1, Math.min(1, corr))) : -180;
+    const target = on && corr !== undefined && Number.isFinite(corr) ? (side < 0 ? -1 : 1) * deg(Math.max(-1, Math.min(1, corr))) : -180;
     this.val += (target - this.val) * 0.2;
     const ang = this.law(this.val) * this.gain;
     if (Math.abs(ang - this.last) < 0.05) return;

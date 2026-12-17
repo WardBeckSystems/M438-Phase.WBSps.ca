@@ -11,6 +11,7 @@ import type { MeterArt } from '../../src/meters/meter-art';
 import { makePolar, makeArc, tickLine } from '../../src/views/xtm/lib/svg';
 import { R } from '../../src/views/xtm/layout/wbs-layout';
 import { VU_RED } from '../../src/meters/vu-scale';
+import { PHASE_REST, phaseNeedleAt } from './dsp/phase-reading';
 import { isShown } from '../../src/modules/visible-loop';
 
 /** The SVG namespace. */
@@ -47,7 +48,7 @@ export class PhaseMeter {
   private src: Element | null = null;
   private needle: SVGGElement | null = null;
   private span = 45;
-  private val = 1;
+  private val = PHASE_REST;
 
   /** Makes the element and its SVG. art gives the console's meter now. */
   constructor(private art: () => MeterArt | null) {
@@ -142,13 +143,12 @@ export class PhaseMeter {
     this.needle?.setAttribute('transform', `rotate(${(this.val * this.span).toFixed(2)} ${this.needlePivot[0]} ${this.needlePivot[1]})`);
   }
 
-  /** Moves the needle to a correlation −1 … +1, with the damping of a movement. Why: the view's frame loop. */
-  set(corr: number): void {
+  /** Moves the needle to a correlation −1 … +1, with the damping of a movement; null (no reading): to its rest, off the scale. Why: the view's frame loop. */
+  set(corr: number | null): void {
     // Off the screen: nothing (isShown comes from the observer; offsetParent caused a layout of the page in each frame).
     if (!isShown(this.el)) return;
     this.sync();
-    const target = Math.max(-1, Math.min(1, Number.isFinite(corr) ? corr : 0));
-    this.val += (target - this.val) * 0.2;
+    this.val += (phaseNeedleAt(corr) - this.val) * 0.2;
     this.draw();
   }
 }

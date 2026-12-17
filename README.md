@@ -9,7 +9,8 @@ input. Read it like this:
 
 | Needle | Meaning |
 |---|---|
-| +1, MONO | Left and right are the same. No signal also reads +1 |
+| +1, MONO | Left and right are the same |
+| Off the scale, left of −1 | No reading: no signal, or the source measures no phase |
 | 0 | Left and right are not related (wide stereo) |
 | −1, OUT (red) | One side is flipped. In mono the sound cancels. Flip one side (the Ø key of the M425) |
 
@@ -38,6 +39,8 @@ its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays the
 | `web/dsp/phase-correlation.ts` | The JavaScript correlation (when the WASM is not loaded) and the one LED mapping (`PHASE_LED_LIMITS`, `phaseLedOf`) for the JS and WASM paths |
 | `web/dsp/phase-side.ts` | LEAD or LAG: the side of in-phase |
 | `web/dsp/lissajous-points.ts` | The points of the Lissajous trace from a block |
+| `web/dsp/phase-reading.ts` | The reading of the needle: a measured correlation, or none |
+| `test/check-phase-reading.mjs` | Checks that the needle shows only a measured correlation |
 | `web/phase-meter.ts` | The console's VU printed again −1 … +1 (`PhaseMeter`) |
 | `web/mxl-phase.ts` | The MXL COS φ meter and its needle |
 | `web/mxl-lissajous.ts` | The MXL Lissajous meter and its phosphor trace |
@@ -76,7 +79,7 @@ Build it with any TypeScript bundler, in the folder that holds this repo and the
 ## Reuse it
 
 - **The measurement:** `web/dsp/` (JavaScript) or `assembly/` (AssemblyScript). The XTM's `src/` gives only types to `web/dsp/`.
-- **The needle meter:** `new PhaseMeter(art)` in `web/phase-meter.ts`, then `set(corr)` in each frame. `art` gives the
+- **The needle meter:** `new PhaseMeter(art)` in `web/phase-meter.ts`, then `set(corr)` in each frame (`null`: no reading). `art` gives the
   console's VU meter, which it copies.
 
 `web/phase-meter.ts` and `web/mxl-phase.ts` get `VU_RED` and `MeterArt` through the XTM shells `src/meters/vu-scale.ts`

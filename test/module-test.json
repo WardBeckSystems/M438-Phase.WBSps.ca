@@ -1,5 +1,5 @@
 {
-  "checks": ["node Phase.WBSps.ca/test/check-phase-led.mjs"],
+  "checks": ["node Phase.WBSps.ca/test/check-phase-led.mjs", "node Phase.WBSps.ca/test/check-phase-reading.mjs"],
   "views": [
     {"view": "loudness", "page": {"#visualizerStage .xtm-phase-needle": 1}},
     {"view": "reftones", "models": ["M438"], "selectors": {".rc-phase-mod .rc-phase-meter svg": 1}, "golden": false}
