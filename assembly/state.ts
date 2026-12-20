@@ -2,11 +2,11 @@
 /**
  * The state of the phase correlation: the smoothing coefficient, the three smoothed products and the correlation.
  *
- * Why: the DSP state is in globals, separate from the functions. Used by: the other files in assembly/ and the XTM's
- * assembly/core/processBlock.ts (it reads phase_corr).
+ * Why: the DSP (Digital Signal Processing) state is in globals, separate from the functions. Used by: the other files in
+ * assembly/ and the XTM (Ward-Beck XTM console) assembly/core/processBlock.ts (it reads `phase_corr`, so that name stays).
  */
 export let phaseAlpha: f64 = 0.0;
-export let phase_sL2: f64 = 0.0;
-export let phase_sR2: f64 = 0.0;
-export let phase_sLR: f64 = 0.0;
+export let phaseLeftPower: f64 = 0.0;
+export let phaseRightPower: f64 = 0.0;
+export let phaseCrossProduct: f64 = 0.0;
 export let phase_corr: f64 = 1.0;

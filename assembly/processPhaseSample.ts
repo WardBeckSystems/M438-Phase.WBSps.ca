@@ -2,15 +2,15 @@
 /**
  * One sample of the phase correlation integrators.
  *
- * Why: one function per file in the meter DSP. Used by: the XTM's assembly/core/processBlock.ts, for each sample.
+ * Why: one function per file in the meter DSP (Digital Signal Processing). Used by: the XTM (Ward-Beck XTM console) assembly/core/processBlock.ts, for each sample.
  */
-import { phaseAlpha, phase_sL2, phase_sR2, phase_sLR } from "./state";
+import { phaseAlpha, phaseLeftPower, phaseRightPower, phaseCrossProduct } from "./state";
 
-/** Adds one sample (calibrated input) to the smoothed L², R² and L·R products. Why: the correlation comes from them. */
+/** Adds one sample (calibrated input) to the smoothed left², right² and left·right products. Why: the correlation comes from them. */
 // @ts-ignore: decorator
 @inline
-export function processPhaseSample(sA: f64, sB: f64): void {
-  phase_sL2 += phaseAlpha * (sA * sA - phase_sL2);
-  phase_sR2 += phaseAlpha * (sB * sB - phase_sR2);
-  phase_sLR += phaseAlpha * (sA * sB - phase_sLR);
+export function processPhaseSample(leftSample: f64, rightSample: f64): void {
+  phaseLeftPower += phaseAlpha * (leftSample * leftSample - phaseLeftPower);
+  phaseRightPower += phaseAlpha * (rightSample * rightSample - phaseRightPower);
+  phaseCrossProduct += phaseAlpha * (leftSample * rightSample - phaseCrossProduct);
 }

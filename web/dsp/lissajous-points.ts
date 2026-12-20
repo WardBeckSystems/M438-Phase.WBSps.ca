@@ -2,23 +2,24 @@
 /**
  * Takes the points of the Lissajous trace from a block.
  *
- * Why: the MXL Lissajous meter draws a fixed number of points for each frame. Used by: phase-correlation.ts (it
- * re-exports it), and through it the XTM's src/audio/engine/js-levels.ts and wasm-levels.ts.
+ * Why: the MXL (Media eXchange Layer) Lissajous meter draws a fixed number of points for each frame. Used by:
+ * phase-correlation.ts (it re-exports it), and through it the XTM (Ward-Beck XTM console) src/audio/engine/js-levels.ts
+ * and wasm-levels.ts.
  */
 
 import type { PhaseCorrelationState } from '../../../src/audio/engine/types';
 
 /**
- * Puts the block's L, R pairs at an even step into st.xy (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of
+ * Puts the block's left, right pairs at an even step into `state.xy` (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of
  * the MXL phase unit (web/mxl-lissajous.ts), and gives the buffer.
  */
-export function lissajousBlock(st: PhaseCorrelationState, inputL: Float32Array, inputR: Float32Array): Float32Array {
-  const xy = st.xy, n = xy.length >> 1, len = Math.min(inputL.length, inputR.length);
-  if (!len) return xy;
-  for (let i = 0; i < n; i++) {
-    const k = Math.min(len - 1, Math.floor(((i + 0.5) * len) / n));
-    xy[2 * i] = inputL[k]!;
-    xy[2 * i + 1] = inputR[k]!;
+export function lissajousBlock(state: PhaseCorrelationState, inputLeft: Float32Array, inputRight: Float32Array): Float32Array {
+  const points = state.xy, pointCount = points.length >> 1, sampleCount = Math.min(inputLeft.length, inputRight.length);
+  if (!sampleCount) return points;
+  for (let pointIndex = 0; pointIndex < pointCount; pointIndex++) {
+    const sampleIndex = Math.min(sampleCount - 1, Math.floor(((pointIndex + 0.5) * sampleCount) / pointCount));
+    points[2 * pointIndex] = inputLeft[sampleIndex]!;
+    points[2 * pointIndex + 1] = inputRight[sampleIndex]!;
   }
-  return xy;
+  return points;
 }

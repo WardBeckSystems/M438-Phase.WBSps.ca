@@ -2,15 +2,15 @@
 /**
  * Calculates the phase correlation from the smoothed products.
  *
- * Why: one function per file in the meter DSP. Used by: the XTM's assembly/core/processBlock.ts, once for each block.
+ * Why: one function per file in the meter DSP (Digital Signal Processing). Used by: the XTM (Ward-Beck XTM console) assembly/core/processBlock.ts, once for each block.
  */
-import { PHASE_DENOM_EPS } from "./constants";
-import { phase_sL2, phase_sR2, phase_sLR, phase_corr } from "./state";
+import { PHASE_DENOMINATOR_FLOOR } from "./constants";
+import { phaseLeftPower, phaseRightPower, phaseCrossProduct, phase_corr } from "./state";
 
-/** Sets phase_corr: the normalized correlation (−1 … +1) of the smoothed products, or +1 when there is no signal. Why: silence shows as in phase. */
+/** Sets `phase_corr`: the normalized correlation (−1 … +1) of the smoothed products, or +1 when there is no signal. Why: silence shows as in phase. */
 // @ts-ignore: decorator
 @inline
 export function updatePhaseCorrelation(hasSignal: boolean): void {
-  const denom: f64 = Math.sqrt(phase_sL2 * phase_sR2) + PHASE_DENOM_EPS;
-  phase_corr = hasSignal ? Math.max(-1.0, Math.min(1.0, phase_sLR / denom)) : 1.0;
+  const denominator: f64 = Math.sqrt(phaseLeftPower * phaseRightPower) + PHASE_DENOMINATOR_FLOOR;
+  phase_corr = hasSignal ? Math.max(-1.0, Math.min(1.0, phaseCrossProduct / denominator)) : 1.0;
 }
