@@ -9,7 +9,7 @@
  */
 import type { MeterArt } from '../../src/meters/meter-art';
 import { makePolar, makeArc, tickLine } from '../../src/views/xtm/lib/svg';
-import { R } from '../../src/views/xtm/layout/wbs-layout';
+import { SCALE_RADIUS } from '../../src/views/xtm/layout/wbs-layout';
 import { VU_RED } from '../../src/meters/vu-scale';
 import { PHASE_REST, phaseNeedleAt } from './dsp/phase-reading';
 import { isShown } from '../../src/modules/visible-loop';
@@ -23,18 +23,18 @@ function phaseScale(pivotHorizontal: number, pivotVertical: number, span: number
   const arc = makeArc(polar);
   const angleOf = (correlation: number) => correlation * span;
   const colourOf = (correlation: number) => (correlation < 0 ? VU_RED : ink);
-  let scale = arc(angleOf(0), angleOf(1), R, 3.8, ink) + arc(angleOf(-1), angleOf(0), R + 3, 10, VU_RED);
+  let scale = arc(angleOf(0), angleOf(1), SCALE_RADIUS, 3.8, ink) + arc(angleOf(-1), angleOf(0), SCALE_RADIUS + 3, 10, VU_RED);
   for (let tenth = -10; tenth <= 10; tenth++) {
     const correlation = tenth / 10;
     if (tenth % 5 === 0) {
-      const [figureHorizontal, figureVertical] = polar(angleOf(correlation), R + 46);
+      const [figureHorizontal, figureVertical] = polar(angleOf(correlation), SCALE_RADIUS + 46);
       const label = correlation === 0 ? '0' : `${correlation > 0 ? '+' : '−'}${Math.abs(correlation) === 1 ? '1' : '.5'}`;
-      scale += tickLine(polar, angleOf(correlation), R, R + 24, colourOf(correlation), '4.2')
+      scale += tickLine(polar, angleOf(correlation), SCALE_RADIUS, SCALE_RADIUS + 24, colourOf(correlation), '4.2')
         + `<text x="${figureHorizontal.toFixed(1)}" y="${(figureVertical + 8).toFixed(1)}" font-size="26" font-weight="700" text-anchor="middle" fill="${colourOf(correlation)}">${label}</text>`;
-    } else scale += tickLine(polar, angleOf(correlation), R, R + 13, colourOf(correlation), '2.6');
+    } else scale += tickLine(polar, angleOf(correlation), SCALE_RADIUS, SCALE_RADIUS + 13, colourOf(correlation), '2.6');
   }
   // The meaning of the two ends, inside the arc, as the VU's percentage scale.
-  const [outHorizontal, outVertical] = polar(angleOf(-0.82), R - 30), [monoHorizontal, monoVertical] = polar(angleOf(0.82), R - 30), [captionHorizontal, captionVertical] = polar(0, R - 52);
+  const [outHorizontal, outVertical] = polar(angleOf(-0.82), SCALE_RADIUS - 30), [monoHorizontal, monoVertical] = polar(angleOf(0.82), SCALE_RADIUS - 30), [captionHorizontal, captionVertical] = polar(0, SCALE_RADIUS - 52);
   scale += `<text x="${outHorizontal.toFixed(1)}" y="${(outVertical + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${VU_RED}">OUT</text>
     <text x="${monoHorizontal.toFixed(1)}" y="${(monoVertical + 6).toFixed(1)}" font-size="16" font-weight="800" text-anchor="middle" fill="${ink}">MONO</text>
     <text x="${captionHorizontal.toFixed(1)}" y="${captionVertical.toFixed(1)}" font-size="20" font-weight="800" text-anchor="middle" letter-spacing="5" fill="${ink}">PHASE</text>`;
@@ -129,12 +129,12 @@ export class PhaseMeter {
     const root = document.createElementNS(SVG_NAMESPACE, 'g');
     root.innerHTML = phaseScale(pivotHorizontal, pivotVertical, this.#span, ink);
     this.#needle = document.createElementNS(SVG_NAMESPACE, 'g');
-    this.#needle.innerHTML = `<line x1="0" y1="-60" x2="0" y2="${-(R + 20)}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+    this.#needle.innerHTML = `<line x1="0" y1="-60" x2="0" y2="${-(SCALE_RADIUS + 20)}" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
     this.#needlePivot = [pivotHorizontal, pivotVertical];
     root.appendChild(this.#needle);
     root.setAttribute('pointer-events', 'none');
-    const halfWidth = (R + 70) * Math.sin((55 * Math.PI) / 180);
-    this.#svg.setAttribute('viewBox', `${-halfWidth} ${-(R + 80)} ${2 * halfWidth} ${(R + 80) - 40}`);
+    const halfWidth = (SCALE_RADIUS + 70) * Math.sin((55 * Math.PI) / 180);
+    this.#svg.setAttribute('viewBox', `${-halfWidth} ${-(SCALE_RADIUS + 80)} ${2 * halfWidth} ${(SCALE_RADIUS + 80) - 40}`);
     this.#svg.replaceChildren(root);
     this.draw();
   }

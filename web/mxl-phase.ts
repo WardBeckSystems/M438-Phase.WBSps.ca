@@ -14,11 +14,11 @@
  * src/views/xtm/shell/center-console.ts
  * (renderMxlPhaseMeter), src/views/xtm-view.ts (MxlPhaseNeedle) and mxl-lissajous.ts (centred).
  */
-import { R } from '../../src/views/xtm/layout/wbs-layout';
+import { SCALE_RADIUS } from '../../src/views/xtm/layout/wbs-layout';
 import { tickLine } from '../../src/views/xtm/lib/svg';
 import { VU_RED } from '../../src/meters/vu-scale';
-import { mxlSquareGeom, MXL_FULL, widePolar, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
-import { mxlVariant, MXL_VARIANTS, mxlCosScale, type MxlVariant, type MxlCosScale } from '../../src/views/xtm/meter/mxl-variants';
+import { mxlSquareGeometry, MXL_FULL, widePolar, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
+import { mxlVariant, MXL_VARIANTS, mxlCosineScale, type MxlVariant, type MxlCosineScale } from '../../src/views/xtm/meter/mxl-variants';
 
 /** The position: the left of the centre unit, next to the Lissajous meter, as big as the VU and PPM meters (user, 2026-12-05: "phase the same height and width as the others"). */
 const MXL_PHASE = { cx: 1192, cy: 210, side: MXL_FULL } as const;
@@ -27,12 +27,12 @@ const ID = 9;
 /** The ink of the MXL face. */
 const WHITE = '#ffffff';
 /** The widest φ of each range (a click on the caption changes it): full ±180° (cos −1), the power factor ±60° of the contact sheet (cos .5, user 2026-12-04: "some scale options"). */
-const SPAN: Record<MxlCosScale, number> = { full: 180, pf: 60 };
+const SPAN: Record<MxlCosineScale, number> = { full: 180, pf: 60 };
 /** Gives a function that maps φ (degrees, LEAD − … + LAG) onto the ±45° law that the housing widens, stopped at the ends of the range. */
-const lawOf = (cosineScale: MxlCosScale) => (phaseAngle: number) => (Math.max(-SPAN[cosineScale], Math.min(SPAN[cosineScale], phaseAngle)) * 45) / SPAN[cosineScale];
+const lawOf = (cosineScale: MxlCosineScale) => (phaseAngle: number) => (Math.max(-SPAN[cosineScale], Math.min(SPAN[cosineScale], phaseAngle)) * 45) / SPAN[cosineScale];
 
 /** The cos φ marks of each range: the major marks with labels, and the minor marks between them. */
-const MARKS: Record<MxlCosScale, { major: number[]; minor: number[] }> = {
+const MARKS: Record<MxlCosineScale, { major: number[]; minor: number[] }> = {
   full: { major: [1, 0.9, 0.7, 0.5, 0, -0.5, -1], minor: [0.95, 0.8, 0.6, 0.4, 0.3, 0.2, 0.1, -0.1, -0.2, -0.3, -0.4, -0.6, -0.7, -0.8, -0.9] },
   pf: { major: [1, 0.9, 0.8, 0.7, 0.6, 0.5], minor: [0.98, 0.95, 0.85, 0.75, 0.65, 0.55] },
 };
@@ -52,37 +52,37 @@ export function centred(variant: MxlVariant): MxlVariant {
 /** Gives the SVG (Scalable Vector Graphics) of the COS φ meter (housing, scale, needle at rest). Why: the centre unit of the MXL theme. */
 export function renderMxlPhaseMeter(isPowered: boolean): string {
   const variant = centred(mxlVariant());
-  const cosineScale = mxlCosScale();
+  const cosineScale = mxlCosineScale();
   const law = lawOf(cosineScale);
   const span = SPAN[cosineScale];
   const { major, minor } = MARKS[cosineScale];
-  const geometry = mxlSquareGeom(MXL_PHASE.cx, MXL_PHASE.cy, variant, MXL_PHASE.side);
+  const geometry = mxlSquareGeometry(MXL_PHASE.cx, MXL_PHASE.cy, variant, MXL_PHASE.side);
   const [pivotHorizontal, pivotVertical] = geometry.pivot;
   const [faceLeft, faceTop, faceWidth, faceHeight, faceCornerRadius] = geometry.face;
-  const { P: polar, arc } = widePolar(pivotHorizontal, pivotVertical, geometry.turn, geometry.gain);
+  const { polar: polar, arc } = widePolar(pivotHorizontal, pivotVertical, geometry.turn, geometry.gain);
   const colourOf = (cosine: number) => (cosine < 0 ? VU_RED : WHITE);
 
   // The engraving about the pivot, radius R, then scaled by the geometry's scale as the VU and PPM meters.
-  let engraving = arc(law(-span), law(span), R, 3.8, WHITE);
-  if (cosineScale === 'full') engraving += arc(law(-180), law(-90), R + 4, 10, VU_RED) + arc(law(90), law(180), R + 4, 10, VU_RED);
+  let engraving = arc(law(-span), law(span), SCALE_RADIUS, 3.8, WHITE);
+  if (cosineScale === 'full') engraving += arc(law(-180), law(-90), SCALE_RADIUS + 4, 10, VU_RED) + arc(law(90), law(180), SCALE_RADIUS + 4, 10, VU_RED);
   for (const side of [-1, 1]) {
     for (const cosine of major) {
       if (cosine === 1 && side > 0) continue;
       const angle = law(side * degreesOf(cosine));
-      const [figureHorizontal, figureVertical] = polar(angle, R + 50);
-      engraving += tickLine(polar, angle, R, R + 26, colourOf(cosine), '4.4')
+      const [figureHorizontal, figureVertical] = polar(angle, SCALE_RADIUS + 50);
+      engraving += tickLine(polar, angle, SCALE_RADIUS, SCALE_RADIUS + 26, colourOf(cosine), '4.4')
         + `<text x="${figureHorizontal.toFixed(1)}" y="${(figureVertical + 10).toFixed(1)}" font-size="34" font-weight="700" text-anchor="middle" fill="${colourOf(cosine)}">${label(cosine)}</text>`;
     }
-    for (const cosine of minor) engraving += tickLine(polar, law(side * degreesOf(cosine)), R, R + 14, colourOf(cosine), '2.4');
+    for (const cosine of minor) engraving += tickLine(polar, law(side * degreesOf(cosine)), SCALE_RADIUS, SCALE_RADIUS + 14, colourOf(cosine), '2.4');
   }
-  const [leadHorizontal, leadVertical] = polar(law(-span * 0.27), R - 50), [lagHorizontal, lagVertical] = polar(law(span * 0.27), R - 50);
+  const [leadHorizontal, leadVertical] = polar(law(-span * 0.27), SCALE_RADIUS - 50), [lagHorizontal, lagVertical] = polar(law(span * 0.27), SCALE_RADIUS - 50);
   engraving += `<text x="${leadHorizontal.toFixed(1)}" y="${(leadVertical + 8).toFixed(1)}" font-size="24" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${WHITE}">LEAD</text>
     <text x="${lagHorizontal.toFixed(1)}" y="${(lagVertical + 8).toFixed(1)}" font-size="24" font-weight="800" letter-spacing="2" text-anchor="middle" fill="${WHITE}">LAG</text>`;
 
   const [faceHorizontal, faceVertical] = faceCentre(geometry);
   const clip = variant.housing === 'round' ? `<circle cx="${faceHorizontal}" cy="${faceVertical}" r="${(faceWidth / 2).toFixed(1)}"/>`
     : `<rect x="${faceLeft.toFixed(1)}" y="${faceTop.toFixed(1)}" width="${faceWidth.toFixed(1)}" height="${faceHeight.toFixed(1)}" rx="${faceCornerRadius}"/>`;
-  const needleLength = R + 22, tip = needleLength * 0.13;
+  const needleLength = SCALE_RADIUS + 22, tip = needleLength * 0.13;
   const needle = `<polygon points="-4.6,0 4.6,0 1.2,${-(needleLength - tip)} 0.8,${-needleLength} -0.8,${-needleLength} -1.2,${-(needleLength - tip)}" fill="#f4f7ff"/>
       <line x1="0" y1="0" x2="0" y2="${-(needleLength - tip)}" stroke="#9fb6e6" stroke-width="1.2"/>`;
   const rest = law(-span) * geometry.gain;

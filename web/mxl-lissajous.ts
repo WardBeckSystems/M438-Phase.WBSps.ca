@@ -14,7 +14,7 @@
  * src/views/xtm/shell/center-console.ts and
  * src/views/xtm-view.ts.
  */
-import { mxlSquareGeom, MXL_FULL, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
+import { mxlSquareGeometry, MXL_FULL, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
 import { mxlVariant } from '../../src/views/xtm/meter/mxl-variants';
 import { centred } from './mxl-phase';
 
@@ -36,7 +36,7 @@ const LABEL_REACH = 0.86;
 /** Gives the SVG (Scalable Vector Graphics) of the Lissajous meter: the housing, the graticule and the empty trace paths. */
 export function renderMxlLissajous(isPowered: boolean): string {
   const variant = centred(mxlVariant());
-  const geometry = mxlSquareGeom(MXL_LISSAJOUS.cx, MXL_LISSAJOUS.cy, variant, MXL_LISSAJOUS.side);
+  const geometry = mxlSquareGeometry(MXL_LISSAJOUS.cx, MXL_LISSAJOUS.cy, variant, MXL_LISSAJOUS.side);
   const [faceHorizontal, faceVertical] = faceCentre(geometry);
   const [faceLeft, faceTop, faceWidth, faceHeight, faceCornerRadius] = geometry.face;
   const radius = RING * geometry.side, centreHorizontal = faceHorizontal, centreVertical = faceVertical - LIFT * geometry.side;
