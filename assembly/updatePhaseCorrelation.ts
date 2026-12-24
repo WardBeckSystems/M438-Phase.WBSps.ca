@@ -5,12 +5,12 @@
  * Why: one function per file in the meter DSP (Digital Signal Processing). Used by: the XTM (Ward-Beck XTM console) assembly/core/processBlock.ts, once for each block.
  */
 import { PHASE_DENOMINATOR_FLOOR } from "./constants";
-import { phaseLeftPower, phaseRightPower, phaseCrossProduct, phase_corr } from "./state";
+import { phaseLeftPower, phaseRightPower, phaseCrossProduct, phaseCorrelation } from "./state";
 
-/** Sets `phase_corr`: the normalized correlation (−1 … +1) of the smoothed products, or +1 when there is no signal. Why: silence shows as in phase. */
+/** Sets `phaseCorrelation`: the normalized correlation (−1 … +1) of the smoothed products, or +1 when there is no signal. Why: silence shows as in phase. */
 // @ts-ignore: decorator
 @inline
 export function updatePhaseCorrelation(hasSignal: boolean): void {
   const denominator: f64 = Math.sqrt(phaseLeftPower * phaseRightPower) + PHASE_DENOMINATOR_FLOOR;
-  phase_corr = hasSignal ? Math.max(-1.0, Math.min(1.0, phaseCrossProduct / denominator)) : 1.0;
+  phaseCorrelation = hasSignal ? Math.max(-1.0, Math.min(1.0, phaseCrossProduct / denominator)) : 1.0;
 }
