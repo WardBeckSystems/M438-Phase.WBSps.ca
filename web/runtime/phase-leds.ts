@@ -24,6 +24,7 @@ export function paintPhaseLeds(elements: (SVGElement | null)[], led: number, on:
     const litColor = mcCurdy ? MC_PHASE_ON : wardBeck.lit;
     const offColor = mcCurdy ? MC_PHASE_OFF : wardBeck.off;
     element.setAttribute('fill', isLit ? litColor : offColor);
+    element.toggleAttribute('data-lit', isLit); // The line-drawing looks take the colours away: they tell the lit lamp by this.
     if (isLit) element.setAttribute('filter', 'url(#xledglow)');
     else element.removeAttribute('filter');
   }
