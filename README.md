@@ -69,41 +69,34 @@ its MXL ring meter (`apps/mxl`), in the same pass as the levels, so it stays the
 <!-- made:hooks -->
 ### Face
 
-<details>
-<summary>26 exports</summary>
-
 | Export | File | What it is |
 |---|---|---|
-| `lissajousBlock(st, inputL, inputR)` | [web/dsp/lissajous-points.ts](web/dsp/lissajous-points.ts) | Puts the block's L, R pairs at an even step into st.xy (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of the MXL phase unit (web/mxl-lissajous.ts) … |
-| `computePhaseAlpha(engine, fs)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Sets the phase integration coefficient of the engine (300 ms time constant) for the sample rate fs. |
-| `phaseAccumulate(st, alpha, sA, sB)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Adds one calibrated stereo sample pair to the smoothed products. |
-| `phaseCorrelationOf(st, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the correlation (−1.0 … +1.0), or 1.0 when there is no signal. |
+| `lissajousBlock(state, inputLeft, inputRight)` | [web/dsp/lissajous-points.ts](web/dsp/lissajous-points.ts) | Puts the block's left, right pairs at an even step into `state.xy` (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of the MXL phase unit … |
+| `computePhaseAlpha(engine, sampleRate)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Sets the phase integration coefficient of the engine (300 milliseconds time constant) for `sampleRate`. |
+| `phaseAccumulate(state, alpha, leftSample, rightSample)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Adds one calibrated stereo sample pair to the smoothed products. |
+| `phaseCorrelationOf(state, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the correlation (−1.0 … +1.0), or 1.0 when there is no signal. |
 | `const PHASE_LED_LIMITS` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | The upper limits of LEDs 0 … 6 on the correlation scale. |
-| `phaseLedOf(corr, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the LED (0 = −1.0 out of phase … 7 = +1.0 mono, in phase) for a correlation, or −1 when there is no signal. |
+| `phaseLedOf(correlation, hasSignal)` | [web/dsp/phase-correlation.ts](web/dsp/phase-correlation.ts) | Gives the LED (0 = −1.0 out of phase … 7 = +1.0 mono, in phase) for a correlation, or −1 when there is no signal. |
 | `measuredPhase(levels)` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | Gives the measured correlation (−1 … +1) of a frame, or null when it has no signal or no measured correlation. |
 | `const PHASE_REST` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | The position of the needle with no reading, on the −1 … +1 scale: just past OUT, off the scale. |
 | `const phaseNeedleAt` | [web/dsp/phase-reading.ts](web/dsp/phase-reading.ts) | Gives the position of the needle for a reading (null: PHASE_REST). |
-| `phaseSideBlock(st, inputL, inputR, fs)` | [web/dsp/phase-side.ts](web/dsp/phase-side.ts) | Gives LEAD (−1) or LAG (+1): the side of in-phase that the right channel is on. |
-| `const MXL_XY` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | The position: the middle of the centre unit, a square of the unit's full height. |
-| `renderMxlLissajous(isPowered)` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | Gives the SVG of the Lissajous meter: the housing, the graticule and the empty trace paths. |
+| `phaseSideBlock(state, inputLeft, inputRight, sampleRate)` | [web/dsp/phase-side.ts](web/dsp/phase-side.ts) | Gives LEAD (−1) or LAG (+1): the side of in-phase that the right channel is on. |
+| `renderMxlLissajous(isPowered)` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | Gives the SVG (Scalable Vector Graphics) of the Lissajous meter: the housing, the graticule and the empty trace paths. |
 | `class MxlLissajous` | [web/mxl-lissajous.ts](web/mxl-lissajous.ts) | Draws the trace of each frame into the newest path and moves the older traces down (the phosphor). |
-| `const MXL_PHASE` | [web/mxl-phase.ts](web/mxl-phase.ts) | The position: the left of the centre unit, next to the Lissajous meter, as big as the VU and PPM meters. |
-| `centred(v)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the housing of the phase meter: the selected one, but a quadrant becomes the centred DIN square and a bend the round dial. |
-| `renderMxlPhaseMeter(isPowered)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the SVG of the COS φ meter (housing, scale, needle at rest). |
-| `class MxlPhaseNeedle` | [web/mxl-phase.ts](web/mxl-phase.ts) | Turns the COS φ needle for a correlation and a side: φ = side · acos(corr), with the damping of a movement. |
+| `centred(variant)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the housing of the phase meter: the selected one, but a quadrant becomes the centred DIN square and a bend the round dial. |
+| `renderMxlPhaseMeter(isPowered)` | [web/mxl-phase.ts](web/mxl-phase.ts) | Gives the SVG (Scalable Vector Graphics) of the COS φ meter (housing, scale, needle at rest). |
+| `class MxlPhaseNeedle` | [web/mxl-phase.ts](web/mxl-phase.ts) | Turns the COS φ needle for a correlation and a side: φ = side · acos(correlation), with the damping of a movement. |
 | `class PhaseMeter` | [web/phase-meter.ts](web/phase-meter.ts) | One phase correlation meter. |
-| `phaseLedKey(led, mc)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Gives the change key: the lit position, plus 100 for the McCurdy skin. |
-| `paintPhaseLeds(els, led, on, mc)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Lights LED `led` of the eight and sets the others off, in the colours of the skin. |
+| `phaseLedKey(led, mcCurdy)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Gives the change key: the lit position, plus 100 for the McCurdy skin. |
+| `paintPhaseLeds(elements, led, on, mcCurdy)` | [web/runtime/phase-leds.ts](web/runtime/phase-leds.ts) | Lights LED `led` of the eight and sets the others off, in the colours of the skin. |
 | `const MC_PHASE_OFF` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The unlit colour of the McCurdy phase segments. |
 | `const MC_PHASE_ON` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The lit colour of the McCurdy phase segments. |
-| `renderMcPhaseWindow()` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | Gives the SVG of the McCurdy phase window and its 8 segments. |
+| `renderMcPhaseWindow()` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | Gives the SVG (Scalable Vector Graphics) of the McCurdy phase window and its 8 segments. |
 | `const MC_PHASE_WINDOW` | [web/skins/mccurdy/phase-window.ts](web/skins/mccurdy/phase-window.ts) | The SVG of the McCurdy phase window, made once. |
-| `wbsPhaseColors(i)` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the lit and unlit colours of the WBS lamp at position i: red (0 … 1), amber (2 … 3), green (4 … 7). |
-| `renderPhaseLedRow()` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the SVG of the 8 WBS round lamps with their bezels. |
+| `wbsPhaseColors(position)` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the lit and unlit colours of the WBS lamp at `position`: red (0 … 1), amber (2 … 3), green (4 … 7). |
+| `renderPhaseLedRow()` | [web/skins/wbs/phase-leds.ts](web/skins/wbs/phase-leds.ts) | Gives the SVG (Scalable Vector Graphics) of the 8 WBS round lamps with their bezels. |
 
-</details>
-
-`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-btn`, `data-cx`, `data-cy`, `data-gain`, `data-ink`, `data-r`, `data-scale`, `data-turn`.
+`data-*` marks (the face writes them; the XTM's shell or CSS reads them): `data-btn`, `data-cx`, `data-cy`, `data-gain`, `data-ink`, `data-lit`, `data-r`, `data-scale`, `data-turn`.
 <!-- /made:hooks -->
 
 ## Build with it
@@ -115,14 +108,14 @@ The example [docs/example.ts](docs/example.ts):
 // Two opposite signals read −1
 import { phaseAccumulate, phaseCorrelationOf, phaseLedOf } from '../web/dsp/phase-correlation';
 
-const fs = 48000, alpha = 1 - Math.exp(-1 / (0.3 * fs)); // 300 ms
-const st: any = { sL2: 0, sR2: 0, sLR: 0 };
-for (let i = 0; i < fs; i++) {
-  const x = Math.sin(2 * Math.PI * 1000 * i / fs);
-  phaseAccumulate(st, alpha, x, -x);
+const sampleRate = 48000, alpha = 1 - Math.exp(-1 / (0.3 * sampleRate)); // 300 milliseconds
+const state: any = { sL2: 0, sR2: 0, sLR: 0 };
+for (let sampleIndex = 0; sampleIndex < sampleRate; sampleIndex++) {
+  const sample = Math.sin(2 * Math.PI * 1000 * sampleIndex / sampleRate);
+  phaseAccumulate(state, alpha, sample, -sample);
 }
-const corr = phaseCorrelationOf(st, true);
-console.log(corr.toFixed(2), phaseLedOf(corr, true)); // -1.00 0
+const correlation = phaseCorrelationOf(state, true);
+console.log(correlation.toFixed(2), phaseLedOf(correlation, true)); // -1.00 0
 ```
 
 Build and test:
@@ -163,6 +156,15 @@ The tests and the procedure by hand: [TEST.md](TEST.md). From the XTM's folder:
 node tools/module-test.mjs Phase.WBSps.ca
 ```
 <!-- /made:test -->
+
+## MIDI 2.0
+
+The draft profile is in [`midi/README.md`](midi/README.md) and `midi/profile.json`. This module has no Tap plugin, so it is not a MIDI 2.0 device yet.
+Both files are generated: do not edit them by hand.
+
+## Install
+
+The XTM build includes this module. `npm run build:wasm` in the XTM compiles `assembly/`. There is no separate install step.
 
 ## Where it shows
 
