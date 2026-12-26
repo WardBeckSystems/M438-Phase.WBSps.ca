@@ -1,19 +1,8 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
-/* Phase: one module, the console's VU meter reprinted -1 … +1 (web/phase-meter.ts), as tall as the bay;
-   the module is as wide as its meter (the meter's aspect plus the top and the foot screw) */
-.wbs-mod.rc-phase-mod { flex: 0 0 auto; width: auto; max-width: 100%; aspect-ratio: 2.25; padding-bottom: 24px; }
-/* in the Ref Tones rack (user, 2026-12-03): one module like the REFs, its meter in the same slot as theirs */
-/* three modules wide, its meter centred on the face (user, 2026-12-05: "the meter for phase should be three modules
-   wide" … "centered") */
-#reftonesStage .wbs-mod.rc-phase-mod { --rack-units: 3; aspect-ratio: auto; padding-bottom: 0; }
-#reftonesStage .rc-phase-mod .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-#reftonesStage .rc-phase-mod .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
-.rc-phase-mod .rc-phase-meter { flex: 1 1 auto; min-height: 0; width: 100%; }
+/* Phase: one module, M438, the console's VU meter reprinted -1 … +1 (web/phase-meter.ts). It is in the NORCY rack of
+   ANALYZERS, under the M439 audio analyzer: three modules wide (user, 2026-12-05: "phase meter should be 3 modules
+   wide"), the whole meter centred on the face. */
+.wbs-mod.rc-phase-mod { --rack-units: 3; }
+.rc-phase-mod .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+.rc-phase-mod .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
 .rc-phase-mod .rc-phase-meter svg { width: 100%; height: 100%; }
-/* the data tab's PHASE module, after NETWORK AoIP (only the .ca themes show it: css/themes/wbs-ca.css, mccurdy-ca.css):
-   three modules wide like the Ref Tones one, its meter centred on the face (user, 2026-12-05: "phase meter should be
-   3 modules wide") */
-.wbs-mod.rc-phase-rx { display: none; --rack-units: 3; aspect-ratio: auto; padding-bottom: 0; }
-.rc-phase-rx .wbs-mod-meter { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.rc-phase-rx .rc-phase-meter { flex: none; height: auto; width: 90%; max-height: 100%; }
-.rc-phase-rx .rc-phase-meter svg { display: block; height: auto; }

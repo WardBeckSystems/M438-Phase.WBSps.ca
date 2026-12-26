@@ -3,7 +3,7 @@
 <!-- made:top -->
 | Module | What it does | Live module | Archive document | Core code |
 |---|---|---|---|---|
-| **M438 Phase Meter** | PHASE BETWEEN LEFT AND RIGHT | [#reftones](https://xtm.wbsps.ca/#reftones) | new module | [assembly](https://github.com/WardBeckSystems/M438-Phase.WBSps.ca/tree/main/assembly) |
+| **M438 Phase Meter** | PHASE BETWEEN LEFT AND RIGHT | [#analyzer-2](https://xtm.wbsps.ca/#analyzer-2) | new module | [assembly](https://github.com/WardBeckSystems/M438-Phase.WBSps.ca/tree/main/assembly) |
 <!-- /made:top -->
 
 The **M438** phase meter of the Ward-Beck XTM: do left and right work together or cancel? It shows the stereo phase correlation, -1 … +1, from smoothed L², R² and L·R products (+1 when there is no signal).
@@ -17,7 +17,7 @@ The **M438** phase meter of the Ward-Beck XTM: do left and right work together o
 ## In its bucket
 
 <!-- made:bucket -->
-<img src="docs/bucket.png" alt="The whole bucket: REFTONES in the XTM" width="100%">
+<img src="docs/bucket.png" alt="The whole bucket: ANALYZER in the XTM" width="100%">
 <!-- /made:bucket -->
 
 ## Its board
@@ -31,11 +31,11 @@ Hold the model number M438 for 0.6 s: the board opens.
 ## How to use
 
 <!-- made:use -->
-Open the XTM at [#reftones](https://xtm.wbsps.ca/#reftones).
+Open the XTM at [#analyzer-2](https://xtm.wbsps.ca/#analyzer-2).
 
 1. HOLD input key 4 to open the list.
 2. PICK the first POD-33 in the list.
-3. TURN LEVEL on that POD-33 to −18.
+3. TURN LEVEL on that POD-33, TONES, to −18.
 4. WATCH the needle go to +1, MONO.
 5. TURN CHANNEL on that POD-33 to Ø.
 6. WATCH for red OUT. One side is flipped.
@@ -170,7 +170,7 @@ The XTM build includes this module. `npm run build:wasm` in the XTM compiles `as
 
 | Place | Face |
 |---|---|
-| TONES, and the DATA tab in the Ward-Beck.ca, McCurdyRadio.ca and British looks | The PHASE module, M438: the console's VU meter with the scale −1 … +1 |
+| ANALYZERS → NORCY, under the M439 audio analyzer, in every look | The PHASE module, M438: the console's VU meter with the scale −1 … +1 |
 | The centre of the console | A row of 8 lamps (Ward-Beck.com: green = in phase, red = out of phase), or the red window (McCurdyRadio.com) |
 | The centre of the console, MXL look | PHASE (COS φ) and LISSAJOUS. A push on the word PHASE changes its range |
 

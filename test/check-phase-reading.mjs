@@ -33,7 +33,7 @@ test('a measured correlation goes through', async () => {
 
 test('the view gives the needles the measured phase only', () => {
   const sets = [...code('../../src/views/data-stream-view.ts').matchAll(/haseMeter\?\.set\((.*?)\);/g)].map((match) => match[1]);
-  assert.deepEqual(sets, ['phase', 'phase']);
+  assert.deepEqual(sets, ['phase']);
   assert.match(code('../../src/views/data-stream-view.ts'), /const phase = measuredPhase\(levels\);/);
 });
 

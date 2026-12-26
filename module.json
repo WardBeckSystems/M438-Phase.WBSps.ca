@@ -4,7 +4,7 @@
       "model": "M438",
       "name": "Phase Meter",
       "does": "PHASE BETWEEN LEFT AND RIGHT",
-      "view": "reftones",
+      "view": "analyzer",
       "archive": null,
       "from": null,
       "core": { "repo": "WardBeckSystems/M438-Phase.WBSps.ca", "path": "assembly", "crate": null },
@@ -14,7 +14,7 @@
       "guide": [
         "HOLD input key 4 to open the list.",
         "PICK the first POD-33 in the list.",
-        "TURN LEVEL on that POD-33 to −18.",
+        "TURN LEVEL on that POD-33, TONES, to −18.",
         "WATCH the needle go to +1, MONO.",
         "TURN CHANNEL on that POD-33 to Ø.",
         "WATCH for red OUT. One side is flipped."
