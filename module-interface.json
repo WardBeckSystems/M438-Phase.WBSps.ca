@@ -4,7 +4,7 @@
   "path": "Phase.WBSps.ca",
   "shell": {
     "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
-    "commit": "a9f051b65b3c317d087279e534c4ec13c90a34f0"
+    "commit": "06092b93597c7c3444e33f701b1c96cbf40a29d6"
   },
   "takes": {
     "shell": [
