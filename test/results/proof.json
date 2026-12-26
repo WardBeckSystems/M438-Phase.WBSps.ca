@@ -1,0 +1,123 @@
+{
+ "format": 1,
+ "units": {
+  "api": {
+   "format": 1,
+   "unit": "api",
+   "status": "skipped",
+   "why": "--no-api",
+   "date": "2026-12-26T13:32:34Z",
+   "fingerprint": "c8ccc77d00274e80dbb676d88544cc5cdfd82671cd1520bf9587e4003ade1c9f",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "06a89e7fb01671e65beb503481a616b5bf698654",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "e946354f6cbf"
+  },
+  "checks": {
+   "format": 1,
+   "unit": "checks",
+   "status": "pass",
+   "why": "2 ran",
+   "date": "2026-12-26T13:32:34Z",
+   "fingerprint": "c8ccc77d00274e80dbb676d88544cc5cdfd82671cd1520bf9587e4003ade1c9f",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "06a89e7fb01671e65beb503481a616b5bf698654",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "e946354f6cbf"
+  },
+  "golden": {
+   "format": 1,
+   "unit": "golden",
+   "status": "pass",
+   "why": "1 view(s) as stored",
+   "date": "2026-12-26T13:32:34Z",
+   "fingerprint": "c8ccc77d00274e80dbb676d88544cc5cdfd82671cd1520bf9587e4003ade1c9f",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "06a89e7fb01671e65beb503481a616b5bf698654",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "e946354f6cbf"
+  },
+  "links": {
+   "format": 1,
+   "unit": "links",
+   "status": "pass",
+   "why": "3 pages, 29 links, external skipped",
+   "date": "2026-12-26T13:32:34Z",
+   "fingerprint": "c8ccc77d00274e80dbb676d88544cc5cdfd82671cd1520bf9587e4003ade1c9f",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "06a89e7fb01671e65beb503481a616b5bf698654",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "e946354f6cbf"
+  },
+  "rust": {
+   "format": 1,
+   "unit": "rust",
+   "status": "skipped",
+   "why": "--no-rust",
+   "date": "2026-12-26T13:32:34Z",
+   "fingerprint": "c8ccc77d00274e80dbb676d88544cc5cdfd82671cd1520bf9587e4003ade1c9f",
+   "shellCommit": "ec40e7198b19f5bf802d6b33c4d6a165d9fa4ced",
+   "moduleCommit": "06a89e7fb01671e65beb503481a616b5bf698654",
+   "tools": {
+    "node": "24.11",
+    "chrome": "159",
+    "vite": "8.3.8"
+   },
+   "dependencies": "e946354f6cbf"
+  }
+ },
+ "sets": {
+  "e946354f6cbf": [
+   "Phase.WBSps.ca/.github/workflows/links.yml",
+   "Phase.WBSps.ca/LICENSE",
+   "Phase.WBSps.ca/NOTICE",
+   "Phase.WBSps.ca/README.md",
+   "Phase.WBSps.ca/TEST.md",
+   "Phase.WBSps.ca/assembly/constants.ts",
+   "Phase.WBSps.ca/assembly/processPhaseSample.ts",
+   "Phase.WBSps.ca/assembly/setPhaseSmoothing.ts",
+   "Phase.WBSps.ca/assembly/state.ts",
+   "Phase.WBSps.ca/assembly/updatePhaseCorrelation.ts",
+   "Phase.WBSps.ca/docs/bucket.png",
+   "Phase.WBSps.ca/docs/example.ts",
+   "Phase.WBSps.ca/docs/front.png",
+   "Phase.WBSps.ca/docs/pcb.png",
+   "Phase.WBSps.ca/midi/README.md",
+   "Phase.WBSps.ca/midi/profile.json",
+   "Phase.WBSps.ca/module-interface.json",
+   "Phase.WBSps.ca/module.json",
+   "Phase.WBSps.ca/test/check-phase-led.mjs",
+   "Phase.WBSps.ca/test/check-phase-reading.mjs",
+   "Phase.WBSps.ca/test/golden/loudness.json",
+   "Phase.WBSps.ca/test/module-test.json",
+   "Phase.WBSps.ca/test/run.mjs",
+   "Phase.WBSps.ca/web/dsp/lissajous-points.ts",
+   "Phase.WBSps.ca/web/dsp/phase-correlation.ts",
+   "Phase.WBSps.ca/web/dsp/phase-reading.ts",
+   "Phase.WBSps.ca/web/dsp/phase-side.ts",
+   "Phase.WBSps.ca/web/mxl-lissajous.ts",
+   "Phase.WBSps.ca/web/mxl-phase.ts",
+   "Phase.WBSps.ca/web/phase-meter.ts",
+   "Phase.WBSps.ca/web/phase.css",
+   "Phase.WBSps.ca/web/runtime/phase-leds.ts",
+   "Phase.WBSps.ca/web/skins/mccurdy/phase-window.ts",
+   "Phase.WBSps.ca/web/skins/wbs/phase-leds.ts"
+  ]
+ }
+}
