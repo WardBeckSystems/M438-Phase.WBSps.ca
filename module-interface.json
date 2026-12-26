@@ -1,0 +1,31 @@
+{
+  "format": 1,
+  "interfaceVersion": 1,
+  "path": "Phase.WBSps.ca",
+  "shell": {
+    "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
+    "commit": "a9f051b65b3c317d087279e534c4ec13c90a34f0"
+  },
+  "takes": {
+    "shell": [
+      "src/audio/audio-engine",
+      "src/audio/engine/types",
+      "src/meters/meter-art",
+      "src/meters/vu-scale",
+      "src/modules/visible-loop",
+      "src/views/xtm/layout/wbs-layout",
+      "src/views/xtm/lib/svg",
+      "src/views/xtm/meter/mxl-square",
+      "src/views/xtm/meter/mxl-variants"
+    ],
+    "otherModules": [],
+    "packages": [
+      "rolldown"
+    ],
+    "audioTapWorkspace": [],
+    "gitCrates": [],
+    "outside": []
+  },
+  "selfContained": true,
+  "notYet": []
+}
