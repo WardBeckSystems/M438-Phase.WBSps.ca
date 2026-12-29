@@ -1,7 +1,7 @@
 {
   "format": 1,
   "interfaceVersion": 1,
-  "path": "Phase.WBSps.ca",
+  "path": "SUB MODULE - Phase.WBSps.ca",
   "shell": {
     "repository": "https://github.com/WardBeckSystems/XTM.WBSps.ca.git",
     "commit": "06092b93597c7c3444e33f701b1c96cbf40a29d6"

@@ -5,7 +5,7 @@
  * Why: a frame without a correlation got one from the level difference, the level stream of a host kept the last or the
  * default one (+1), and silence read +1: made-up readings. phase-reading.ts has no imports, so Node runs it; the other
  * files are read as text, without their comments.
- * Run: node Phase.WBSps.ca/test/check-phase-reading.mjs (from the XTM (Ward-Beck XTM console); module-test.mjs runs it).
+ * Run: node SUB MODULE - Phase.WBSps.ca/test/check-phase-reading.mjs (from the XTM (Ward-Beck XTM console); module-test.mjs runs it).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -7,7 +7,7 @@
  * and LED 3 without it. This check gives the LED of phaseLedOf at known correlations, and checks that the two XTM (Ward-Beck
  * XTM console) engine files
  * call phaseLedOf and that phaseLedLinear is gone.
- * Run: node Phase.WBSps.ca/test/check-phase-led.mjs (from the XTM; module-test.mjs runs it).
+ * Run: node SUB MODULE - Phase.WBSps.ca/test/check-phase-led.mjs (from the XTM; module-test.mjs runs it).
  */
 import { build } from 'rolldown';
 import { existsSync, readFileSync } from 'node:fs';
