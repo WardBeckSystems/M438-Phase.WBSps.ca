@@ -1,6 +1,6 @@
 /*! Copyright (c) 2016 Tony Kuzub, contributor and maintainer (i@like.audio). Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Ward-Beck Systems is a trademark (Ward-Beck.com - Ward-Beck.ca). */
 /**
- * CM-16 LISSAJOUS: the Lissajous phase meter as a module of its own, beside the M438 phase meter in ANALYZERS (user, 2026-12-30:
+ * T760 LISSAJOUS: the Lissajous phase meter as a module of its own, beside the M438 phase meter in ANALYZERS (user, 2026-12-30:
  * "lisajouls should be a module by itself"). Left against right, turned 45 degrees, as the meter of the MXL (Media
  * eXchange Layer) centre unit, on what the XTM (Ward-Beck XTM console) meters. It draws every sample of the newest block
  * on a canvas, one time for each display frame, so that the beam follows the programme closely.
@@ -19,14 +19,14 @@ const PERSISTENCE = 0.35;
 const MOST_HELD = 8192;
 
 /** Makes the module, four units wide, for the rack that holds the phase meter. */
-export function cm16Module(): HTMLElement {
+export function t760Module(): HTMLElement {
   const section = document.createElement('section');
-  section.className = 'wbs-mod rc-moved-mod cm16-mod';
+  section.className = 'wbs-mod rc-moved-mod t760-mod';
   section.title = 'Lissajous phase: left against right, turned 45 degrees';
-  section.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>CM-16</span></div>
-    <div class="wbs-mod-meter"><canvas class="cm16-glass" role="img" aria-label="Lissajous trace of left against right"></canvas></div>
+  section.innerHTML = `<div class="wbs-mod-top"><span>WBS</span><i class="wbs-screw"></i><span>T760</span></div>
+    <div class="wbs-mod-meter"><canvas class="t760-glass" role="img" aria-label="Lissajous trace of left against right"></canvas></div>
     <div class="wbs-mod-does">LISSAJOUS</div>`;
-  startCm16(section);
+  startT760(section);
   return section;
 }
 
@@ -52,8 +52,8 @@ function graticule(context: CanvasRenderingContext2D, centreHorizontal: number, 
 }
 
 /** Connects the glass under `root`. It takes blocks and draws only while it is on the screen. */
-function startCm16(root: HTMLElement): void {
-  const canvas = root.querySelector<HTMLCanvasElement>('canvas.cm16-glass');
+function startT760(root: HTMLElement): void {
+  const canvas = root.querySelector<HTMLCanvasElement>('canvas.t760-glass');
   const context = canvas?.getContext('2d');
   if (!canvas || !context) return;
   /** Each sample since the last frame, left and right in turn. Why: a slow frame drops none of the figure. */

@@ -21,7 +21,7 @@
       ]
     },
     {
-      "model": "CM-16",
+      "model": "T760",
       "name": "Lissajous",
       "does": "LEFT AGAINST RIGHT",
       "view": "analyzer",
