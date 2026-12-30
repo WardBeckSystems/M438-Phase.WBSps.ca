@@ -10,14 +10,15 @@
 import type { PhaseCorrelationState } from '../../../src/audio/engine/types';
 
 /**
- * Puts the block's left, right pairs at an even step into `state.xy` (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of
+ * Puts the block's newest left, right pairs into `state.xy` (LISSAJOUS_POINTS of them, interleaved) for the X-Y meter of
  * the MXL phase unit (web/mxl-lissajous.ts), and gives the buffer.
  */
 export function lissajousBlock(state: PhaseCorrelationState, inputLeft: Float32Array, inputRight: Float32Array): Float32Array {
   const points = state.xy, pointCount = points.length >> 1, sampleCount = Math.min(inputLeft.length, inputRight.length);
   if (!sampleCount) return points;
+  // The newest consecutive samples, so that the beam moves as the signal does; a shorter block is stretched over the points.
   for (let pointIndex = 0; pointIndex < pointCount; pointIndex++) {
-    const sampleIndex = Math.min(sampleCount - 1, Math.floor(((pointIndex + 0.5) * sampleCount) / pointCount));
+    const sampleIndex = sampleCount >= pointCount ? sampleCount - pointCount + pointIndex : Math.floor((pointIndex * sampleCount) / pointCount);
     points[2 * pointIndex] = inputLeft[sampleIndex]!;
     points[2 * pointIndex + 1] = inputRight[sampleIndex]!;
   }

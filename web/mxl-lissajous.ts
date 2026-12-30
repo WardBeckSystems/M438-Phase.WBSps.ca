@@ -8,8 +8,9 @@
  * It has the housing of the PHASE meter (centred in mxl-phase.ts: the DIN square, or the round dial of its size), the
  * full height of the unit, in its middle; PHASE is at its left, the VFD (Vacuum Fluorescent Display), knobs and keys at
  * its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). A
- * slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). Its last frames
- * stay on the glass, dimmer in each frame, as the phosphor of a scope.
+ * slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). The beam is a connected
+ * curve through consecutive samples; its last frames stay on the glass, wider and dimmer, as the phosphor of a scope. The
+ * ring is a hard limit: the beam runs along it, red (web/dsp/lissajous-trace.ts).
  * Why: the MXL (Media eXchange Layer) theme shows the stereo image. Used by: the XTM (Ward-Beck XTM console)
  * src/views/xtm/shell/center-console.ts and
  * src/views/xtm-view.ts.
@@ -17,6 +18,7 @@
 import { mxlSquareGeometry, MXL_FULL, centreHousingBack, centreHousingFront, faceCentre } from '../../src/views/xtm/meter/mxl-square';
 import { mxlVariant } from '../../src/views/xtm/meter/mxl-variants';
 import { centred } from './mxl-phase';
+import { lissajousTrace, type LissajousTrace } from './dsp/lissajous-trace';
 
 /** The position: the middle of the centre unit, a square of the unit's full height (user, 2026-12-05: "lisajouse goes center square 2RU tall"). */
 const MXL_LISSAJOUS = { cx: 1600, cy: 210, side: MXL_FULL } as const;
@@ -24,8 +26,16 @@ const MXL_LISSAJOUS = { cx: 1600, cy: 210, side: MXL_FULL } as const;
 const ID = 10;
 /** The ink of the MXL face. */
 const WHITE = '#ffffff';
-/** The opacity of each phosphor frame, the newest first. */
-const FADE = [0.95, 0.5, 0.26, 0.12];
+/** The ink of a segment that is against the wall. */
+const RED = '#ff2a2a';
+/** The phosphor frames, the newest first: the beam is bright and thin, and each older frame is a wider, fainter halo. */
+const FADE = [{ width: 1.2, opacity: 1 }, { width: 2.4, opacity: 0.42 }, { width: 3.8, opacity: 0.22 }, { width: 5.4, opacity: 0.12 }, { width: 7, opacity: 0.06 }];
+/** The soft light around the newest frame. */
+const HALO = { width: 5, opacity: 0.22 };
+/** The layers from the bottom to the top: the older frames, the light around the newest frame, the newest frame. */
+const LAYERS = [...FADE.map((style, age) => ({ ...style, age })).slice(1).reverse(), { ...HALO, age: 0 }, { ...FADE[0]!, age: 0 }];
+/** A frame with nothing on the glass. */
+const DARK: LissajousTrace = { free: '', wall: '' };
 /** The radius of the circle, as a fraction of the housing side: 1.5 × 0.26, out under the bezel (user, 2026-12-05: "1.5 the graph … it can go under the bezel too"). */
 const RING = 0.39;
 /** The height of the circle's centre above the middle of the face, as a fraction of the housing side. */
@@ -50,14 +60,14 @@ export function renderMxlLissajous(isPowered: boolean): string {
       <line x1="${centreHorizontal - diagonal}" y1="${centreVertical - diagonal}" x2="${centreHorizontal + diagonal}" y2="${centreVertical + diagonal}" stroke-dasharray="2 2"/><line x1="${centreHorizontal + diagonal}" y1="${centreVertical - diagonal}" x2="${centreHorizontal - diagonal}" y2="${centreVertical + diagonal}" stroke-dasharray="2 2"/>
     </g>
     ${axisLabel(centreHorizontal, Math.max(centreVertical - radius * LABEL_REACH, faceTop + +fontSize * 0.75), 'M')}${axisLabel(centreHorizontal - diagonal * LABEL_REACH, centreVertical - diagonal * LABEL_REACH, 'L')}${axisLabel(centreHorizontal + diagonal * LABEL_REACH, centreVertical - diagonal * LABEL_REACH, 'R')}${axisLabel(centreHorizontal + radius * LABEL_REACH, centreVertical, 'S')}`;
-  const traces = FADE.map((opacity) => `<path d="" fill="none" stroke="${WHITE}" stroke-width="1.7" stroke-linecap="round" opacity="${opacity}"/>`).join('');
+  const traces = LAYERS.map((layer) => [['free', WHITE], ['wall', RED]].map(([kind, ink]) => `<path data-age="${layer.age}" data-kind="${kind}" d="" fill="none" stroke="${ink}" stroke-width="${layer.width}" stroke-linecap="round" stroke-linejoin="round" opacity="${layer.opacity}"/>`).join('')).join('');
 
   return `<g id="xtm_lissajous" class="mxl-lissajous mxl-${variant.name}" data-cx="${centreHorizontal.toFixed(2)}" data-cy="${centreVertical.toFixed(2)}" data-r="${radius.toFixed(2)}">
     <title>Lissajous phase: L against R, turned 45 deg. Mono stands up M, L or R alone lean to their diagonal, out of phase lies along S</title>
     <clipPath id="xmc${ID}">${clip}</clipPath>
     ${centreHousingBack(ID, geometry, isPowered, 'LISSAJOUS', false)}
     <g clip-path="url(#xmc${ID})" pointer-events="none">${graticule}</g>
-    <g id="xtm_lissajous_trace" clip-path="url(#xmc${ID})" pointer-events="none" style="filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.8))">${traces}</g>
+    <g id="xtm_lissajous_trace" clip-path="url(#xmc${ID})" pointer-events="none">${traces}</g>
     <g pointer-events="none">${centreHousingFront(ID, geometry, false)}</g>
   </g>`;
 }
@@ -73,7 +83,7 @@ export class MxlLissajous {
   #centreVertical = 0;
   #radius = 1;
   #gain = 1;
-  #traceData: string[] = FADE.map(() => '');
+  #frames: LissajousTrace[] = FADE.map(() => DARK);
   /** The path data last written to each path. */
   #shown: (string | null)[] = [];
 
@@ -86,29 +96,26 @@ export class MxlLissajous {
       this.#centreHorizontal = Number(group.getAttribute('data-cx'));
       this.#centreVertical = Number(group.getAttribute('data-cy'));
       this.#radius = Number(group.getAttribute('data-r')) || 1;
-      this.#traceData = FADE.map(() => '');
+      this.#frames = FADE.map(() => DARK);
       this.#shown = this.#paths.map(() => null);
     }
-    let pathData = '';
+    let frame = DARK;
     if (on && points && points.length >= 4) {
       let peak = 0;
       for (let pointIndex = 0; pointIndex < points.length; pointIndex++) peak = Math.max(peak, Math.abs(points[pointIndex]!));
-      // The gain: down immediately (no overshoot past the ring), up again slowly; at most about +40 decibels.
+      // The gain moves slowly in both directions, so that a sudden loud passage reaches the wall; at most about +40 decibels.
       const wanted = 0.8 / Math.max(peak * Math.SQRT2, 0.01);
-      this.#gain = wanted < this.#gain ? wanted : this.#gain + (wanted - this.#gain) * 0.05;
-      const scale = (this.#radius * this.#gain) / Math.SQRT2;
-      for (let pointIndex = 0; pointIndex < points.length; pointIndex += 2) {
-        const left = points[pointIndex]!, right = points[pointIndex + 1]!;
-        pathData += `M${(this.#centreHorizontal + (right - left) * scale).toFixed(1)} ${(this.#centreVertical - (left + right) * scale).toFixed(1)}h.1`;
-      }
+      this.#gain += (wanted - this.#gain) * (wanted < this.#gain ? 0.06 : 0.02);
+      frame = lissajousTrace(points, this.#centreHorizontal, this.#centreVertical, this.#radius, (this.#radius * this.#gain) / Math.SQRT2);
     }
-    this.#traceData.pop();
-    this.#traceData.unshift(pathData);
+    this.#frames.pop();
+    this.#frames.unshift(frame);
     // Only the traces that changed: a quiet trace written each frame made the whole meter panel paint again
     // (XTM.WBSps.ca#112: 4 writes a frame of the same empty path in the MXL theme with nothing playing).
-    for (let traceIndex = 0; traceIndex < this.#paths.length; traceIndex++) {
-      const trace = this.#traceData[traceIndex] ?? '';
-      if (this.#shown[traceIndex] !== trace) { this.#shown[traceIndex] = trace; this.#paths[traceIndex]!.setAttribute('d', trace); }
+    for (let pathIndex = 0; pathIndex < this.#paths.length; pathIndex++) {
+      const path = this.#paths[pathIndex]!;
+      const data = this.#frames[Number(path.dataset.age)]![path.dataset.kind === 'wall' ? 'wall' : 'free'];
+      if (this.#shown[pathIndex] !== data) { this.#shown[pathIndex] = data; path.setAttribute('d', data); }
     }
   }
 }
