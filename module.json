@@ -32,7 +32,6 @@
       "meter": "page",
       "io": { "in": "audio", "out": "none" },
       "guide": [
-        "PICK ANALYZERS at the foot.",
         "TURN up a source on the console.",
         "WATCH a line up M. That is mono.",
         "WATCH a round shape. That is wide stereo.",
