@@ -15,16 +15,27 @@ interface BeamPoint { horizontal: number; vertical: number; atWall: boolean }
 /** Gives the point, moved back onto the circle when it is outside it. The position is relative to the centre. */
 function limited(horizontal: number, vertical: number, radius: number): BeamPoint {
   const distance = Math.hypot(horizontal, vertical);
-  if (distance <= radius) return { horizontal, vertical, atWall: false };
+  if (distance <= radius * 1.000001) return { horizontal, vertical, atWall: false };
   return { horizontal: (horizontal * radius) / distance, vertical: (vertical * radius) / distance, atWall: true };
 }
 
-/** `points` holds interleaved left, right samples in time order; `scale` is the length on the glass of a sample of 1. */
-export function lissajousTrace(points: Float32Array, centreHorizontal: number, centreVertical: number, radius: number, scale: number): LissajousTrace {
+/**
+ * The place of a pair of samples, relative to the centre. The direction is that of the pair turned 45 degrees; the distance
+ * is |left| + |right|, in radii, so that the pair passes the wall exactly when the two channels added pass 0 dBFS
+ * (decibels relative to full scale). One channel alone at full scale only touches it.
+ */
+function placed(left: number, right: number, radius: number): BeamPoint {
+  const side = right - left, mid = -(left + right), length = Math.hypot(side, mid);
+  if (!length) return limited(0, 0, radius);
+  const scale = ((Math.abs(left) + Math.abs(right)) * radius) / length;
+  return limited(side * scale, mid * scale, radius);
+}
+
+/** `points` holds interleaved left, right samples in time order. */
+export function lissajousTrace(points: Float32Array, centreHorizontal: number, centreVertical: number, radius: number): LissajousTrace {
   const beam: BeamPoint[] = [];
   for (let sampleIndex = 0; sampleIndex < points.length; sampleIndex += 2) {
-    const left = points[sampleIndex]!, right = points[sampleIndex + 1]!;
-    beam.push(limited((right - left) * scale, -(left + right) * scale, radius));
+    beam.push(placed(points[sampleIndex]!, points[sampleIndex + 1]!, radius));
   }
   const position = (horizontal: number, vertical: number) => `${(centreHorizontal + horizontal).toFixed(1)} ${(centreVertical + vertical).toFixed(1)}`;
   const trace: LissajousTrace = { free: '', wall: '' };

@@ -7,8 +7,8 @@
  *
  * It has the housing of the PHASE meter (centred in mxl-phase.ts: the DIN square, or the round dial of its size), the
  * full height of the unit, in its middle; PHASE is at its left, the VFD (Vacuum Fluorescent Display), knobs and keys at
- * its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). A
- * slow gain keeps its size steady (the loudest point at 0.8 of the circle, at most about +40 decibels). The beam is a connected
+ * its right (shell/center-console.ts). The trace is the engine's lissajousBlock points (web/dsp/lissajous-points.ts). The scale
+ * is fixed: the ring is where the two channels added reach 0 dBFS (decibels relative to full scale). The beam is a connected
  * curve through consecutive samples; its last frames stay on the glass, wider and dimmer, as the phosphor of a scope. The
  * ring is a hard limit: the beam runs along it, red (web/dsp/lissajous-trace.ts).
  * Why: the MXL (Media eXchange Layer) theme shows the stereo image. Used by: the XTM (Ward-Beck XTM console)
@@ -73,8 +73,7 @@ export function renderMxlLissajous(isPowered: boolean): string {
 }
 
 /**
- * Draws the trace of each frame into the newest path and moves the older traces down (the phosphor). A slow gain keeps
- * the size of the trace steady. Silent or off: the spot stays in the middle and the glow fades out.
+ * Draws the trace of each frame into the newest path and moves the older traces down (the phosphor). Silent or off: the spot stays in the middle and the glow fades out.
  * Why: the view's frame loop calls it.
  */
 export class MxlLissajous {
@@ -82,7 +81,6 @@ export class MxlLissajous {
   #centreHorizontal = 0;
   #centreVertical = 0;
   #radius = 1;
-  #gain = 1;
   #frames: LissajousTrace[] = FADE.map(() => DARK);
   /** The path data last written to each path. */
   #shown: (string | null)[] = [];
@@ -99,15 +97,7 @@ export class MxlLissajous {
       this.#frames = FADE.map(() => DARK);
       this.#shown = this.#paths.map(() => null);
     }
-    let frame = DARK;
-    if (on && points && points.length >= 4) {
-      let peak = 0;
-      for (let pointIndex = 0; pointIndex < points.length; pointIndex++) peak = Math.max(peak, Math.abs(points[pointIndex]!));
-      // The gain moves slowly in both directions, so that a sudden loud passage reaches the wall; at most about +40 decibels.
-      const wanted = 0.8 / Math.max(peak * Math.SQRT2, 0.01);
-      this.#gain += (wanted - this.#gain) * (wanted < this.#gain ? 0.06 : 0.02);
-      frame = lissajousTrace(points, this.#centreHorizontal, this.#centreVertical, this.#radius, (this.#radius * this.#gain) / Math.SQRT2);
-    }
+    const frame = on && points && points.length >= 4 ? lissajousTrace(points, this.#centreHorizontal, this.#centreVertical, this.#radius) : DARK;
     this.#frames.pop();
     this.#frames.unshift(frame);
     // Only the traces that changed: a quiet trace written each frame made the whole meter panel paint again
