@@ -15,6 +15,8 @@ import './lissajous.css';
 const RING = 0.44;
 /** How much of the last frame stays in each new frame. Why: a short phosphor, so that the beam does not lag to the eye. */
 const PERSISTENCE = 0.35;
+/** The most samples held for one frame. Why: eight blocks of 1024, about 170 milliseconds. */
+const MOST_HELD = 8192;
 
 /** Makes the module, four units wide, for the rack that holds the phase meter. */
 export function cm16Module(): HTMLElement {
@@ -54,16 +56,16 @@ function startCm16(root: HTMLElement): void {
   const canvas = root.querySelector<HTMLCanvasElement>('canvas.cm16-glass');
   const context = canvas?.getContext('2d');
   if (!canvas || !context) return;
-  let points = new Float32Array(0);
-  /** True when a block came since the last frame. */
-  let fresh = false;
+  /** Each sample since the last frame, left and right in turn. Why: a slow frame drops none of the figure. */
+  const held = new Float32Array(2 * MOST_HELD);
+  /** The count of values of `held` in use. */
+  let filled = 0;
   const tap = (left: Float32Array, right: Float32Array): void => {
-    if (points.length !== 2 * left.length) points = new Float32Array(2 * left.length);
-    for (let sampleIndex = 0; sampleIndex < left.length; sampleIndex++) {
-      points[2 * sampleIndex] = left[sampleIndex]!;
-      points[2 * sampleIndex + 1] = right[sampleIndex]!;
+    if (filled + 2 * left.length > held.length) filled = 0; // no frame for a long time: the old samples are of no use
+    for (let sampleIndex = 0; sampleIndex < left.length && filled < held.length; sampleIndex++) {
+      held[filled++] = left[sampleIndex]!;
+      held[filled++] = right[sampleIndex]!;
     }
-    fresh = true;
   };
   const draw = (): void => {
     const scale = window.devicePixelRatio || 1;
@@ -74,9 +76,9 @@ function startCm16(root: HTMLElement): void {
     context.fillRect(0, 0, width, height);
     const centreHorizontal = width / 2, centreVertical = height / 2, radius = RING * Math.min(width, height);
     graticule(context, centreHorizontal, centreVertical, radius);
-    if (!fresh) return;
-    fresh = false;
-    const trace = lissajousTrace(points, centreHorizontal, centreVertical, radius);
+    if (!filled) return;
+    const trace = lissajousTrace(held.subarray(0, filled), centreHorizontal, centreVertical, radius);
+    filled = 0;
     context.lineWidth = 1.2 * scale;
     context.lineJoin = context.lineCap = 'round';
     context.strokeStyle = '#ffffff';

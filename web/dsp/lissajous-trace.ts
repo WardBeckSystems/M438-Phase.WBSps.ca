@@ -20,15 +20,15 @@ function limited(horizontal: number, vertical: number, radius: number): BeamPoin
 }
 
 /**
- * The place of a pair of samples, relative to the centre. The direction is that of the pair turned 45 degrees; the distance
- * is |left| + |right|, in radii, so that the pair passes the wall exactly when the two channels added pass 0 dBFS
- * (decibels relative to full scale). One channel alone at full scale only touches it.
+ * The place of a pair of samples, relative to the centre: left against right as on an oscilloscope in X-Y, turned 45
+ * degrees and nothing else, so that a circle stays a circle (user, 2026-12-30: oscilloscope music did not show its
+ * shapes; before, the distance was |left| + |right|, which bent them). One channel alone at full scale touches the wall,
+ * as does a circle at full scale; the two channels the same, or opposite, pass it above -3 dBFS (decibels relative to
+ * full scale) each.
  */
 function placed(left: number, right: number, radius: number): BeamPoint {
-  const side = right - left, mid = -(left + right), length = Math.hypot(side, mid);
-  if (!length) return limited(0, 0, radius);
-  const scale = ((Math.abs(left) + Math.abs(right)) * radius) / length;
-  return limited(side * scale, mid * scale, radius);
+  const scale = radius * Math.SQRT1_2;
+  return limited((right - left) * scale, -(left + right) * scale, radius);
 }
 
 /** `points` holds interleaved left, right samples in time order. */
