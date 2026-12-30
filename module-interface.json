@@ -8,6 +8,7 @@
   },
   "takes": {
     "shell": [
+      "SUB",
       "src/audio/audio-engine",
       "src/audio/engine/types",
       "src/meters/meter-art",

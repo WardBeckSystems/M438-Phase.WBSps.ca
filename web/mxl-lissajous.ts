@@ -28,8 +28,8 @@ const ID = 10;
 const WHITE = '#ffffff';
 /** The ink of a segment that is against the wall. */
 const RED = '#ff2a2a';
-/** The phosphor frames, the newest first: the beam is bright and thin, and each older frame is a wider, fainter halo. */
-const FADE = [{ width: 1.2, opacity: 1 }, { width: 2.4, opacity: 0.42 }, { width: 3.8, opacity: 0.22 }, { width: 5.4, opacity: 0.12 }, { width: 7, opacity: 0.06 }];
+/** The phosphor frames, the newest first. Why two: each older frame is one more frame of lag to the eye and one more path to paint (user, 2026-12-30: the meter is not responsive enough). */
+const FADE = [{ width: 1.2, opacity: 1 }, { width: 3, opacity: 0.25 }];
 /** The soft light around the newest frame. */
 const HALO = { width: 5, opacity: 0.22 };
 /** The layers from the bottom to the top: the older frames, the light around the newest frame, the newest frame. */

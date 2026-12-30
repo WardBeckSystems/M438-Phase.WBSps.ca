@@ -2,7 +2,7 @@
   "checks": ["node SUB MODULE - Phase.WBSps.ca/test/check-phase-led.mjs", "node SUB MODULE - Phase.WBSps.ca/test/check-phase-reading.mjs"],
   "views": [
     {"view": "loudness", "page": {"#visualizerStage .xtm-phase-needle": 1}},
-    {"view": "analyzer", "models": ["M439", "M438"], "selectors": {".rc-phase-mod .rc-phase-meter svg": 1}, "golden": false}
+    {"view": "analyzer", "models": ["M439", "M438", "CM-16"], "selectors": {".rc-phase-mod .rc-phase-meter svg": 1, ".cm16-mod canvas.cm16-glass": 1}, "golden": false}
   ],
   "api": [
     {"path": "/api/mxl/rings", "keys": ["flows", "receivers"]}
