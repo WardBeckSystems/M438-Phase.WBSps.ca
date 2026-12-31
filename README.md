@@ -8,6 +8,96 @@
 
 The **M438** phase meter of the Ward-Beck XTM: do left and right work together or cancel? It shows the stereo phase correlation, -1 … +1, from smoothed L², R² and L·R products (+1 when there is no signal).
 
+## Manual
+
+<!-- made:manual -->
+The same manual is in the console: put the pointer on the module and press **?**.
+
+### M438 Phase Meter
+
+#### What it is for
+
+The M438 shows how well the left and the right channel fit together. Use it to find a flipped channel before the programme becomes thin or silent in mono.
+
+#### How it works
+
+The meter compares the two channels of the selected input all the time. +1 means that both channels are the same. 0 means that they have nothing in common. Below 0, a part of the sound cancels when a listener hears it in mono. With no signal, the needle rests off the scale to the left of −1.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Phase scale** | Shows the correlation from −1 to +1. The red part, OUT, is below 0, and MONO is at +1. |
+
+#### How to check that a programme is safe in mono
+
+1. Hold the key of INPUT 1 to open the list of inputs.
+2. Pick the source that you want to see.
+3. Play the programme for a minute.
+4. Watch the needle on the Phase scale.
+
+**Result:** The needle stays between 0 and +1 most of the time.
+
+#### How to find a flipped channel
+
+1. Select the source and play speech in the middle, or a mono tone.
+2. Look at the needle: near −1 shows that one channel is flipped.
+3. Open the Trim Module M425 for this source and push Ø on one channel.
+4. Pick the flow that ends in .Trimmed as the input.
+
+**Result:** The needle goes to +1.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The needle stands to the left of −1. | There is no signal. | Pick a source that plays. |
+| The needle stays at +1 with a stereo source. | Both channels have the same sound, so the source is mono. | Check the source and its two connections. |
+| The needle goes below 0 for short moments. | Wide effects and reverb can do this. | This is normal when it is short. Correct it only when the needle stays below 0. |
+
+### T760 Lissajous
+
+#### What it is for
+
+The T760 draws the left channel against the right channel as a picture. Use it to see the width and the direction of a stereo sound, and which channel is missing or flipped.
+
+#### How it works
+
+M is at the top and is mono, the sum of both channels. L is at the upper left, R at the upper right, and S, the difference, at the right. Each pair of samples makes a point, so the picture leans to the side that is louder. A point at the ring is at the limit.
+
+#### On the face
+
+| No. | Control | What it does |
+|---|---|---|
+| 1 | **Lissajous screen** | Shows the picture. A line up to M is mono, a round cloud is wide stereo, and a line along S is a flipped channel. The ring turns red at the limit. |
+
+#### How to read a stereo sound
+
+1. Hold the key of INPUT 1 to open the list of inputs.
+2. Pick the source that you want to see.
+3. Play the sound.
+4. Look at the direction of the picture.
+5. Look at its width.
+
+**Result:** An upright, slightly wide cloud is a normal stereo mix.
+
+#### How to find a missing channel
+
+1. Play a sound that must be in the middle.
+2. Look for a line that points only to L or only to R.
+3. Check the connection of the other channel.
+
+**Result:** The line points up to M when both channels are there.
+
+#### If something is wrong
+
+| What you see or hear | Why | What to do |
+|---|---|---|
+| The screen shows no picture. | There is no signal. | Pick a source that plays. |
+| The picture is a flat line along S. | One channel is flipped. | Push Ø of one channel on the Trim Module M425. |
+| The ring is red. | One channel is at full scale, or both have the same sound above −3 dBFS. | Turn the source down. |
+<!-- /made:manual -->
+
 ## Front
 
 <!-- made:front -->

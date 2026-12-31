@@ -1,0 +1,112 @@
+{
+  "modules": [
+    {
+      "model": "M438",
+      "name": "Phase Meter",
+      "purpose": "The M438 shows how well the left and the right channel fit together. Use it to find a flipped channel before the programme becomes thin or silent in mono.",
+      "works": "The meter compares the two channels of the selected input all the time. +1 means that both channels are the same. 0 means that they have nothing in common. Below 0, a part of the sound cancels when a listener hears it in mono. With no signal, the needle rests off the scale to the left of −1.",
+      "controls": [
+        {
+          "name": "Phase scale",
+          "does": "Shows the correlation from −1 to +1. The red part, OUT, is below 0, and MONO is at +1.",
+          "match": [
+            ".rc-phase-meter"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "check that a programme is safe in mono",
+          "steps": [
+            "Hold the key of INPUT 1 to open the list of inputs.",
+            "Pick the source that you want to see.",
+            "Play the programme for a minute.",
+            "Watch the needle on the Phase scale."
+          ],
+          "result": "The needle stays between 0 and +1 most of the time."
+        },
+        {
+          "title": "find a flipped channel",
+          "steps": [
+            "Select the source and play speech in the middle, or a mono tone.",
+            "Look at the needle: near −1 shows that one channel is flipped.",
+            "Open the Trim Module M425 for this source and push Ø on one channel.",
+            "Pick the flow that ends in .Trimmed as the input."
+          ],
+          "result": "The needle goes to +1."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The needle stands to the left of −1.",
+          "cause": "There is no signal.",
+          "remedy": "Pick a source that plays."
+        },
+        {
+          "sign": "The needle stays at +1 with a stereo source.",
+          "cause": "Both channels have the same sound, so the source is mono.",
+          "remedy": "Check the source and its two connections."
+        },
+        {
+          "sign": "The needle goes below 0 for short moments.",
+          "cause": "Wide effects and reverb can do this.",
+          "remedy": "This is normal when it is short. Correct it only when the needle stays below 0."
+        }
+      ]
+    },
+    {
+      "model": "T760",
+      "name": "Lissajous",
+      "purpose": "The T760 draws the left channel against the right channel as a picture. Use it to see the width and the direction of a stereo sound, and which channel is missing or flipped.",
+      "works": "M is at the top and is mono, the sum of both channels. L is at the upper left, R at the upper right, and S, the difference, at the right. Each pair of samples makes a point, so the picture leans to the side that is louder. A point at the ring is at the limit.",
+      "controls": [
+        {
+          "name": "Lissajous screen",
+          "does": "Shows the picture. A line up to M is mono, a round cloud is wide stereo, and a line along S is a flipped channel. The ring turns red at the limit.",
+          "match": [
+            ".t760-glass"
+          ]
+        }
+      ],
+      "tasks": [
+        {
+          "title": "read a stereo sound",
+          "steps": [
+            "Hold the key of INPUT 1 to open the list of inputs.",
+            "Pick the source that you want to see.",
+            "Play the sound.",
+            "Look at the direction of the picture.",
+            "Look at its width."
+          ],
+          "result": "An upright, slightly wide cloud is a normal stereo mix."
+        },
+        {
+          "title": "find a missing channel",
+          "steps": [
+            "Play a sound that must be in the middle.",
+            "Look for a line that points only to L or only to R.",
+            "Check the connection of the other channel."
+          ],
+          "result": "The line points up to M when both channels are there."
+        }
+      ],
+      "faults": [
+        {
+          "sign": "The screen shows no picture.",
+          "cause": "There is no signal.",
+          "remedy": "Pick a source that plays."
+        },
+        {
+          "sign": "The picture is a flat line along S.",
+          "cause": "One channel is flipped.",
+          "remedy": "Push Ø of one channel on the Trim Module M425."
+        },
+        {
+          "sign": "The ring is red.",
+          "cause": "One channel is at full scale, or both have the same sound above −3 dBFS.",
+          "remedy": "Turn the source down."
+        }
+      ]
+    }
+  ]
+}
