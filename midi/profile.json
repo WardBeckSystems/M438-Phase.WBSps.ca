@@ -10,10 +10,59 @@
     "25": "Profile Disabled Report"
   },
   "models": [
-    "M438"
+    "M438",
+    "T760"
   ],
   "names": [
-    "Phase Meter"
+    "Phase Meter",
+    "Lissajous"
   ],
-  "devices": []
+  "devices": [
+    {
+      "plugin": "inputs",
+      "bucket": "CONTROL",
+      "bucket_identifier": 19,
+      "profile_identifier": [
+        "7D",
+        "00",
+        "00",
+        "13",
+        "01"
+      ],
+      "resources": [
+        "ResourceList",
+        "DeviceInfo",
+        "X-State",
+        "X-ParameterList",
+        "X-Blocks"
+      ],
+      "parameters": [
+        {
+          "path": "inputs/views/analyzer/source",
+          "group": "input",
+          "kind": "text"
+        },
+        {
+          "path": "inputs/views/analyzer/state",
+          "group": "input",
+          "kind": "enum",
+          "options": [
+            "null",
+            "connected",
+            "silent",
+            "active"
+          ]
+        },
+        {
+          "path": "inputs/views/analyzer/level_db",
+          "group": "input",
+          "kind": "number",
+          "min": -120.0,
+          "max": 24.0,
+          "step": 1.0,
+          "unit": "dB"
+        }
+      ]
+    }
+  ]
 }
