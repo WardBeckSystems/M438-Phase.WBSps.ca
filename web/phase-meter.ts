@@ -44,7 +44,7 @@ function phaseScale(pivotHorizontal: number, pivotVertical: number, span: number
 /** One phase correlation meter. Why: the data-stream view shows one for each stereo flow. */
 export class PhaseMeter {
   /** The meter's element (the name `el` stays: src/views/data-stream-view.ts appends it). */
-  readonly el: HTMLElement;
+  readonly element: HTMLElement;
   #svg: SVGSVGElement;
   #source: Element | null = null;
   #needle: SVGGElement | null = null;
@@ -53,13 +53,13 @@ export class PhaseMeter {
 
   /** Makes the element and its SVG. `art` gives the console's meter now. */
   constructor(private art: () => MeterArt | null) {
-    this.el = document.createElement('div');
-    this.el.className = 'wbs-mod-meter rc-phase-meter';
+    this.element = document.createElement('div');
+    this.element.className = 'wbs-mod-meter rc-phase-meter';
     this.#svg = document.createElementNS(SVG_NAMESPACE, 'svg');
     this.#svg.setAttribute('role', 'img');
     this.#svg.setAttribute('aria-label', 'Phase correlation: −1 out of phase … +1 mono');
     this.#svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
-    this.el.appendChild(this.#svg);
+    this.element.appendChild(this.#svg);
   }
 
   /** Copies the console's meter again after it was built again (theme, lamp, movement). */
@@ -147,7 +147,7 @@ export class PhaseMeter {
   /** Moves the needle to a correlation −1 … +1, with the damping of a movement; null (no reading): to its rest, off the scale. Why: the view's frame loop. */
   set(correlation: number | null): void {
     // Off the screen: nothing (isShown comes from the observer; offsetParent caused a layout of the page in each frame).
-    if (!isShown(this.el)) return;
+    if (!isShown(this.element)) return;
     this.sync();
     this.#value += (phaseNeedleAt(correlation) - this.#value) * 0.2;
     this.draw();

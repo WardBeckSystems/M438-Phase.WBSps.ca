@@ -23,15 +23,15 @@ export function computePhaseAlpha(engine: XtmAudioEngine, sampleRate: number): v
 
 /** Adds one calibrated stereo sample pair to the smoothed products. */
 export function phaseAccumulate(state: PhaseCorrelationState, alpha: number, leftSample: number, rightSample: number): void {
-  state.sL2 += alpha * (leftSample * leftSample - state.sL2);
-  state.sR2 += alpha * (rightSample * rightSample - state.sR2);
-  state.sLR += alpha * (leftSample * rightSample - state.sLR);
+  state.smoothedLeftSquared += alpha * (leftSample * leftSample - state.smoothedLeftSquared);
+  state.smoothedRightSquared += alpha * (rightSample * rightSample - state.smoothedRightSquared);
+  state.smoothedLeftRight += alpha * (leftSample * rightSample - state.smoothedLeftRight);
 }
 
 /** Gives the correlation (−1.0 … +1.0), or 1.0 when there is no signal. */
 export function phaseCorrelationOf(state: PhaseCorrelationState, hasSignal: boolean): number {
-  const denominator = Math.sqrt(state.sL2 * state.sR2) + 1e-9;
-  return hasSignal ? Math.max(-1.0, Math.min(1.0, state.sLR / denominator)) : 1.0;
+  const denominator = Math.sqrt(state.smoothedLeftSquared * state.smoothedRightSquared) + 1e-9;
+  return hasSignal ? Math.max(-1.0, Math.min(1.0, state.smoothedLeftRight / denominator)) : 1.0;
 }
 
 /**

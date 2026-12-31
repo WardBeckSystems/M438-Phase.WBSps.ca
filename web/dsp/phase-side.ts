@@ -18,18 +18,18 @@ import type { PhaseCorrelationState } from '../../../src/audio/engine/types';
 export function phaseSideBlock(state: PhaseCorrelationState, inputLeft: Float32Array, inputRight: Float32Array, sampleRate: number): number {
   const sampleCount = inputLeft.length;
   if (!sampleCount) return state.side;
-  let leftTimesRightChange = 0, leftPower = 0, rightChangePower = 0, earlierRight = state.prevR;
+  let leftTimesRightChange = 0, leftPower = 0, rightChangePower = 0, earlierRight = state.previousRight;
   for (let sampleIndex = 0; sampleIndex < sampleCount; sampleIndex++) {
     const left = inputLeft[sampleIndex]!, right = inputRight[sampleIndex]!, rightChange = right - earlierRight;
     earlierRight = right;
     leftTimesRightChange += left * rightChange; leftPower += left * left; rightChangePower += rightChange * rightChange;
   }
-  state.prevR = earlierRight;
+  state.previousRight = earlierRight;
   const smoothing = 1 - Math.exp(-sampleCount / (0.3 * sampleRate));
-  state.sLdR += smoothing * (leftTimesRightChange / sampleCount - state.sLdR);
-  state.sLL += smoothing * (leftPower / sampleCount - state.sLL);
-  state.sdR2 += smoothing * (rightChangePower / sampleCount - state.sdR2);
-  const sin = state.sLdR / (Math.sqrt(state.sLL * state.sdR2) + 1e-12);
+  state.smoothedLeftByRightChange += smoothing * (leftTimesRightChange / sampleCount - state.smoothedLeftByRightChange);
+  state.smoothedLeftSquaredSide += smoothing * (leftPower / sampleCount - state.smoothedLeftSquaredSide);
+  state.smoothedRightChangeSquared += smoothing * (rightChangePower / sampleCount - state.smoothedRightChangeSquared);
+  const sin = state.smoothedLeftByRightChange / (Math.sqrt(state.smoothedLeftSquaredSide * state.smoothedRightChangeSquared) + 1e-12);
   if (Math.abs(sin) > 0.03) state.side = sin > 0 ? 1 : -1;
   return state.side;
 }
