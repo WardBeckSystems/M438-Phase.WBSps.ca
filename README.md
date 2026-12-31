@@ -123,12 +123,7 @@ Hold the model number M438 for 0.6 s: the board opens.
 <!-- made:use -->
 Open the XTM at [#analyzer-2](https://xtm.wbsps.ca/#analyzer-2).
 
-1. HOLD input key 4 to open the list.
-2. PICK the first POD-33 in the list.
-3. TURN LEVEL on that POD-33, TONES, to −18.
-4. WATCH the needle go to +1, MONO.
-5. TURN CHANNEL on that POD-33 to Ø.
-6. WATCH for red OUT. One side is flipped.
+The steps of each job are in the [Manual](#manual).
 <!-- /made:use -->
 
 The steps are in [module.json](module.json). The meter reads the sound on the console's
